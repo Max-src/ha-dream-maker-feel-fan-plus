@@ -87,7 +87,7 @@ const STRINGS = {
     "editor.drag_to_rotate": "Rotate the 3D view by dragging",
     "editor.drag_to_rotate.helper": "Drag (or use the arrow keys) to turn the fan; double-click to reset. The view is remembered in this browser.",
     "editor.show_view_controls": "Show turn buttons",
-    "editor.show_view_controls.helper": "Small buttons in the corner to turn the 3D view and reset it.",
+    "editor.show_view_controls.helper": "Small buttons under the drawing to turn the 3D view and reset it.",
     "editor.slider_style": "Speed control",
     "editor.slider_style.slider": "Slider",
     "editor.slider_style.bar": "Bar",
