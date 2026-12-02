@@ -1,0 +1,123 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Dream Maker account",
+        "description": "Sign in with the same account you use in the Dream Maker app. Your devices are discovered automatically.",
+        "data": {
+          "region": "Server region",
+          "account": "Account (phone or email)",
+          "password": "Password"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sign in again",
+        "description": "The Dream Maker cloud no longer accepts the saved sign-in for {account} (for example, the password was changed in the app). Enter the account's current password.",
+        "data": {
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Wrong account or password (or wrong server region).",
+      "cannot_connect": "Could not reach the Dream Maker cloud. Check your connection and the server region."
+    },
+    "abort": {
+      "already_configured": "This account is already set up.",
+      "reauth_successful": "Signed in again. Your fans are back."
+    }
+  },
+  "entity": {
+    "fan": {
+      "fan": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "Direct": "Direct breeze",
+              "Natural": "Natural breeze",
+              "Smart": "Smart breeze"
+            }
+          }
+        }
+      }
+    },
+    "switch": {
+      "oscillation": {
+        "name": "Oscillation"
+      },
+      "light": {
+        "name": "Display light"
+      },
+      "sound": {
+        "name": "Beep sound"
+      },
+      "child_lock": {
+        "name": "Child lock"
+      }
+    },
+    "select": {
+      "sweep_angle": {
+        "name": "Sweep angle"
+      },
+      "speed_level": {
+        "name": "Speed level"
+      }
+    },
+    "binary_sensor": {
+      "fault": {
+        "name": "Fault"
+      }
+    },
+    "number": {
+      "off_timer": {
+        "name": "Auto-off timer"
+      }
+    },
+    "button": {
+      "rotate_left": {
+        "name": "Rotate left"
+      },
+      "rotate_right": {
+        "name": "Rotate right"
+      }
+    },
+    "sensor": {
+      "temperature": {
+        "name": "Temperature"
+      },
+      "humidity": {
+        "name": "Humidity"
+      }
+    }
+  },
+  "exceptions": {
+    "device_offline": {
+      "message": "{name} is offline: check that it is plugged in and connected to Wi-Fi."
+    },
+    "command_failed": {
+      "message": "Could not send the command to {name}: {error}"
+    },
+    "auth_failed": {
+      "message": "The Dream Maker cloud refused the sign-in. Sign in again from Settings > Devices & services."
+    }
+  },
+  "issues": {
+    "certificate_expiring": {
+      "title": "The Dream Maker client certificate expires on {date}",
+      "description": "The Dream Maker cloud only answers requests signed with a client certificate. The one included with this integration expires on {date}; after that, your fans can no longer be controlled from Home Assistant. Update the integration to a version with a renewed certificate."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Dream Maker options",
+        "data": {
+          "scan_interval": "Update interval (seconds)"
+        },
+        "data_description": {
+          "scan_interval": "How often each fan's state is read from the cloud (10–300 s). Changes you make always show at once; this is for changes made elsewhere (the app, the remote, the fan's buttons). The list of devices is read about once a minute."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "fan": {
+    "title": "Dream Maker fan card",
+    "element": "dream-maker-fan-card",
+    "variations": {
+      "overview": {
+        "title": "2D, the default: Natural breeze at 62 %, oscillating"
+      },
+      "3d": {
+        "title": "3D: the whole fan on its stand",
+        "config": { "visual": "3d" }
+      },
+      "3d-turned": {
+        "title": "3D turned by dragging, with the turn buttons",
+        "config": { "visual": "3d", "show_view_controls": true },
+        "view": { "yaw": -40, "pitch": 18 }
+      },
+      "3d-head": {
+        "title": "3D close-up of the head, speed dial, outlined buttons",
+        "config": { "visual": "3d", "show_stand": false, "slider_style": "dial", "button_style": "outline" }
+      },
+      "bar-segmented": {
+        "title": "Speed bar, segmented buttons with text",
+        "config": { "slider_style": "bar", "button_style": "segmented", "button_content": "text" }
+      },
+      "steps-icons": {
+        "title": "Speed levels as buttons, round icon buttons",
+        "config": { "slider_style": "steps", "button_style": "icon" }
+      },
+      "compact": {
+        "title": "A compact remote: no drawing, no values",
+        "config": { "show_visual": false, "show_readout": false, "slider_style": "steps", "button_style": "icon" }
+      },
+      "values-only": {
+        "title": "Values only: tap one to show its controls",
+        "config": {
+          "readout_items": ["speed", "mode", "timer", "settings"],
+          "show_speed": false,
+          "show_mode": false,
+          "show_oscillation": false,
+          "show_timer": false,
+          "show_settings": false
+        }
+      },
+      "off": {
+        "title": "Off: the speed it will run at, oscillation stopped",
+        "state": {
+          "fan": { "state": "off", "attributes": { "percentage": 0, "saved_percentage": 40 } },
+          "oscillation": { "state": "off" }
+        }
+      },
+      "smart-timer": {
+        "title": "Smart mode, auto-off counting down",
+        "state": {
+          "fan": { "attributes": { "preset_mode": "Smart" } },
+          "off_timer": { "state": "72" }
+        }
+      },
+      "fault": {
+        "title": "The fan reports a fault",
+        "state": { "fault": { "state": "on" } }
+      },
+      "offline": {
+        "title": "The fan offline",
+        "offline": true
+      },
+      "dark": {
+        "title": "Dark theme, 3D",
+        "dark": true,
+        "config": { "visual": "3d" }
+      },
+      "narrow": {
+        "title": "A narrow column (a phone)",
+        "width": 320
+      }
+    },
+    "editors": {
+      "fan": {
+        "title": "The editor: the fan and the sections"
+      },
+      "visual": {
+        "title": "The editor: the fan drawing (3D)",
+        "open": "visual",
+        "config": { "visual": "3d" }
+      },
+      "controls": {
+        "title": "The editor: the controls' appearance",
+        "open": "controls"
+      },
+      "sections": {
+        "title": "The editor: the sections and values shown",
+        "open": "sections"
+      }
+    }
+  }
+}

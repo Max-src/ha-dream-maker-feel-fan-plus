@@ -1,0 +1,37 @@
+# Dream Maker Feel Fan Plus — dashboard card (custom:dream-maker-fan-card)
+#
+# The integration serves this card and loads it on every dashboard, so there is
+# nothing to install. Add it: dashboard -> Edit -> "Add card" -> search
+# "Dream Maker Feel Fan Plus" (every option below is in its visual editor), or
+# -> "Manual" and paste one of these.
+#
+# Only `entity` is required; every option is listed in the README ("Dashboard card").
+
+type: custom:dream-maker-fan-card
+entity: fan.dream_maker_feel_fan_plus
+
+# --- More examples (paste one instead of the above) ---------------------------
+#
+# A close-up of the 3D head, turnable by dragging, with a speed dial and
+# outlined buttons:
+#
+#   type: custom:dream-maker-fan-card
+#   entity: fan.dream_maker_feel_fan_plus
+#   visual: 3d
+#   show_stand: false
+#   show_view_controls: true
+#   slider_style: dial
+#   button_style: outline
+#
+# A compact remote: no drawing, the four speed levels, round icon buttons:
+#
+#   type: custom:dream-maker-fan-card
+#   entity: fan.dream_maker_feel_fan_plus
+#   show_visual: false
+#   show_readout: false
+#   slider_style: steps
+#   button_style: icon
+#
+# Related entities are found on the fan's device. Override one only if needed:
+#
+#   light: switch.dream_maker_feel_fan_plus_display_light

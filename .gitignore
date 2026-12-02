@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+
+# Node tooling (tests, documentation screenshots)
+node_modules/
+tests/frontend/out/
+test-results/
+
+# Local deployment to my own Home Assistant (its address); not part of the published repo
+tools/deploy_to_homeassistant.ps1
+
+.DS_Store
+*.log

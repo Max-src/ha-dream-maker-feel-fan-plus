@@ -1,0 +1,4 @@
+# LF in the repository and in every checkout (Home Assistant runs on Linux;
+# the tools and CI expect LF)
+* text=auto eol=lf
+*.png binary

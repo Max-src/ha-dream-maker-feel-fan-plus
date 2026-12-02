@@ -1,0 +1,54 @@
+<!doctype html>
+<!--
+  Test page for the dashboard card: a mock Home Assistant (states, entity
+  registry, callService that records calls). Served from the repo root by
+  card.test.cjs; tests drive it through window.mountCard / window.mountEditor.
+-->
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    body { font-family:sans-serif; background:#f3f4f6; margin:0; padding:16px;
+      display:grid; grid-template-columns:repeat(2, 430px); gap:16px; align-items:start;
+      --primary-color:#03a9f4; --secondary-background-color:#e9ecef; --primary-text-color:#212121;
+      --secondary-text-color:#727272; --card-background-color:#fff; --divider-color:#e0e0e0; }
+    ha-card { display:block; background:#fff; border-radius:12px; box-shadow:0 1px 3px #0002; }
+  </style>
+</head>
+<body>
+<script type="module">
+  import "../../custom_components/dreammaker/www/dream-maker-fan-card.js?v=test";
+  import { FAN, fanEntities } from "./fixture.js";
+
+  /** A mock hass; `overrides`: {entity_id: {state?, attributes?}}. */
+  function makeHass(overrides = {}) {
+    const { states, entities } = fanEntities(overrides);
+    return {
+      states, entities, language: "en", locale: { language: "en" },
+      callService: (domain, service, data) => { window.calls.push([domain, service, data]); return Promise.resolve(); },
+    };
+  }
+
+  window.calls = [];
+  window.FAN = FAN;
+  window.mountCard = (config = {}, overrides = {}) => {
+    const card = document.createElement("dream-maker-fan-card");
+    card.setConfig({ entity: FAN, ...config });
+    document.body.appendChild(card);
+    card.hass = makeHass(overrides);
+    return card;
+  };
+  window.updateCard = (card, overrides) => { card.hass = makeHass(overrides); };
+  window.mountEditor = (config = {}) => {
+    const editor = document.createElement("dream-maker-fan-card-editor");
+    const saved = [];
+    editor.addEventListener("config-changed", (e) => saved.push(e.detail.config));
+    document.body.appendChild(editor);
+    editor.setConfig({ type: "custom:dream-maker-fan-card", entity: FAN, ...config });
+    editor.hass = makeHass();
+    return { editor, saved };
+  };
+  window.ready = true;
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "name": "ha-dreammaker-tooling",
+  "private": true,
+  "description": "Checks of the dashboard card (browser tests, lint) and the documentation screenshots (docs/DOCUMENTATION_SCREENSHOTS.md). Not shipped with the integration.",
+  "scripts": {
+    "test": "node --test tests/frontend/card.test.cjs tests/docs/card-docs.test.mjs tests/docs/readme-links.test.mjs",
+    "test:screenshots": "SCREENSHOTS=1 node --test tests/frontend/card.test.cjs",
+    "lint": "eslint custom_components/dreammaker/www tests/frontend tests/docs scripts",
+    "docs:screenshots": "node tests/docs/card-docs.cjs",
+    "docs:pages": "node tests/docs/ha-docs.cjs",
+    "docs:readme": "node tests/docs/card-docs-readme.cjs",
+    "docs:check": "node tests/docs/card-docs-readme.cjs --check",
+    "docs:update": "npm run docs:screenshots && npm run docs:readme",
+    "brand:icon": "node scripts/brand-icon.cjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.16.0",
+    "globals": "17.15.0",
+    "playwright": "1.65.2",
+    "pngjs": "7.0.0"
+  }
+}

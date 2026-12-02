@@ -1,0 +1,70 @@
+# Dream Maker Feel Fan Plus — dashboard from built-in cards only
+# (the integration also includes a custom card: see dream_maker_fan_card_custom.yaml)
+#
+# How to use:
+#   1. Open your dashboard -> Edit -> "+ Add Card" -> scroll down -> "Manual".
+#   2. Paste everything below.
+#
+# The entity IDs assume the device is named "Dream Maker Feel Fan Plus" (the default),
+# which slugifies to `dream_maker_feel_fan_plus`. If you renamed the device, or HA
+# appended a suffix, adjust the prefix on each entity to match yours (check under
+# Settings -> Devices & Services -> Dream Maker -> the device -> its entities).
+
+type: vertical-stack
+cards:
+  # Main fan control: power, speed slider, and the breeze mode dropdown.
+  - type: tile
+    entity: fan.dream_maker_feel_fan_plus
+    name: Dream Maker Fan
+    features:
+      - type: fan-speed
+      - type: fan-preset-modes
+        style: dropdown
+
+  # Oscillation on/off + the quick speed preset.
+  - type: horizontal-stack
+    cards:
+      - type: tile
+        entity: switch.dream_maker_feel_fan_plus_oscillation
+        name: Oscillation
+        icon: mdi:fan-chevron-up
+      - type: tile
+        entity: select.dream_maker_feel_fan_plus_speed_level
+        name: Speed level
+
+  # Manual head nudge (only meaningful while oscillation is off).
+  - type: horizontal-stack
+    cards:
+      - type: button
+        name: Rotate left
+        icon: mdi:rotate-left
+        tap_action:
+          action: perform-action
+          perform_action: button.press
+          target:
+            entity_id: button.dream_maker_feel_fan_plus_rotate_left
+      - type: button
+        name: Rotate right
+        icon: mdi:rotate-right
+        tap_action:
+          action: perform-action
+          perform_action: button.press
+          target:
+            entity_id: button.dream_maker_feel_fan_plus_rotate_right
+
+  # Settings + health.
+  - type: entities
+    title: Settings
+    entities:
+      - entity: select.dream_maker_feel_fan_plus_sweep_angle
+        name: Sweep angle
+      - entity: number.dream_maker_feel_fan_plus_auto_off_timer
+        name: Auto-off timer
+      - entity: switch.dream_maker_feel_fan_plus_display_light
+        name: Display light
+      - entity: switch.dream_maker_feel_fan_plus_beep_sound
+        name: Beep sound
+      - entity: switch.dream_maker_feel_fan_plus_child_lock
+        name: Child lock
+      - entity: binary_sensor.dream_maker_feel_fan_plus_fault
+        name: Fault
