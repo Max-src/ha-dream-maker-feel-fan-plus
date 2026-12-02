@@ -70,7 +70,7 @@ Assistant (see the README's Troubleshooting).
 
 | Workflow | Runs |
 | --- | --- |
-| [Validate](../.github/workflows/validate.yml) | On every push and pull request, and weekly: hassfest, the HACS check, Ruff, the card's lint and browser tests, pytest |
+| [Validate](../.github/workflows/validate.yml) | On every push and pull request, and weekly: hassfest, the Marketplace check (`hacs/action`), Ruff, the card's lint and browser tests, pytest |
 | [Documentation Screenshots](../.github/workflows/documentation-screenshots.yaml) | When the card, its tooling or the README change, and monthly: captures the card's screenshots and, on `main`, commits the ones that changed |
 
 ## Conventions

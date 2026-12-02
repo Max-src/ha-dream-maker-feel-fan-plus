@@ -4,7 +4,7 @@
   new version of the card applies on the next page load, including the modules the
   card imports (they have no version in their URL); stale-if-error keeps the cached
   copy while Home Assistant restarts.
-- Loads the card on every dashboard: registered as a Lovelace resource (as HACS
+- Loads the card on every dashboard: registered as a Lovelace resource (as the Marketplace
   does), or injected in the page when resources are managed in YAML. Its URL
   carries the integration's version (manifest.json, the one place it is written):
   the card shows it in the browser console, and an update rewrites the resource.

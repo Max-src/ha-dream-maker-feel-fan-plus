@@ -61,11 +61,16 @@ can be added.
 
 ## Installation
 
-### HACS (recommended)
+### Marketplace (recommended)
 
-1. HACS → **Integrations** → ⋮ → **Custom repositories**.
-2. Add this repository's URL, category **Integration**.
-3. Install **Dream Maker Feel Fan Plus**, then restart Home Assistant.
+On Home Assistant 2026.11 or newer:
+
+1. **Settings → Marketplace**, then **Add from link** (upper-right corner).
+2. Enter `https://github.com/Max-src/ha-dream-maker-feel-fan-plus` and select **Add**.
+3. Open **Dream Maker Feel Fan Plus**, install it, then restart Home Assistant.
+
+On older versions, add the same address as a custom repository in HACS (category
+**Integration**), the Marketplace's predecessor.
 
 ### Manual
 

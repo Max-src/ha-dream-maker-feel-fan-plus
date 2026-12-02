@@ -15,9 +15,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: home-assistant/actions/hassfest@master
 
-  hacs:
-    name: HACS
-    # the HACS action only validates public repositories (docs/RELEASING.md)
+  marketplace:
+    # the Marketplace's validation (still published as hacs/action). It only
+    # validates public repositories (docs/RELEASING.md)
+    name: Marketplace (hacs/action)
     if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     steps:
