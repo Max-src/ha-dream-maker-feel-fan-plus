@@ -5,7 +5,7 @@ blueprint:
     the days you choose, in a breeze mode and speed, optionally oscillating, with an
     auto-off timer. Example: Natural breeze at 40 % every night at 22:00, off after 8 h.
   domain: automation
-  source_url: https://github.com/Max-src/ha-dreammaker/blob/main/blueprints/automation/dreammaker/fan_schedule.yaml
+  source_url: https://github.com/Max-src/ha-dream-maker-feel-fan-plus/blob/main/blueprints/automation/dreammaker/fan_schedule.yaml
   input:
     fan:
       name: Fan

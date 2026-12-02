@@ -15,7 +15,7 @@ export default [
     },
   },
   {
-    files: ["tests/**/*.cjs", "scripts/**/*.cjs"],
+    files: ["tests/**/*.cjs"],
     languageOptions: { ecmaVersion: 2023, sourceType: "commonjs", globals: { ...globals.node, ...globals.browser } },
   },
   {

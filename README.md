@@ -1,9 +1,9 @@
-# Dream Maker Feel Fan Plus (Novita GreenFan F-3+) for Home Assistant
+# Dream Maker Feel Fan Plus for Home Assistant
 
-Control the **Dream Maker Feel Fan Plus** smart pedestal fan from Home Assistant: power,
-speed, breeze modes, oscillation and its sweep angle, the display light, beep, child
-lock and the auto-off timer. It comes with a **dashboard card** that draws the fan in
-2D or 3D and shows its live state.
+Control the **Dream Maker Feel Fan Plus** smart pedestal fan, also sold as the **Novita
+GreenFan F-3+**, from Home Assistant: power, speed, breeze modes, oscillation and its sweep
+angle, the display light, beep, child lock and the auto-off timer. It comes with a **dashboard
+card** that draws the fan in 2D or 3D and shows its live state.
 
 It signs in to the same cloud account as the **Dream Maker** mobile app, so it needs
 **no extra hardware and no changes to the fan**. Your fans are found automatically.
@@ -65,7 +65,7 @@ can be added.
 
 1. HACS → **Integrations** → ⋮ → **Custom repositories**.
 2. Add this repository's URL, category **Integration**.
-3. Install **Dream Maker Feel Fan Plus (Novita GreenFan F-3+)**, then restart Home Assistant.
+3. Install **Dream Maker Feel Fan Plus**, then restart Home Assistant.
 
 ### Manual
 

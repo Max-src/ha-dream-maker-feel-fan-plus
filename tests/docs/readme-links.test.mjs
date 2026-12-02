@@ -8,7 +8,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const RAW = "https://raw.githubusercontent.com/Max-src/ha-dreammaker/main/";
+const RAW = "https://raw.githubusercontent.com/Max-src/ha-dream-maker-feel-fan-plus/main/";
 const DOCUMENTS = ["README.md", "CHANGELOG.md", "docs/DEVELOPMENT.md", "docs/DOCUMENTATION_SCREENSHOTS.md", "docs/RELEASING.md"];
 
 /** The repository files a Markdown document links to (relative to the root). */

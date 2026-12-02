@@ -21,7 +21,7 @@ const catalogue = require("./card-docs-catalogue.json");
 // Where the README's images are. Relative while the repository is private
 // (GitHub shows them to its members; raw.githubusercontent.com links would
 // need a token). Before it goes public, make it absolute, as HACS shows the
-// README outside GitHub: "https://raw.githubusercontent.com/Max-src/ha-dreammaker/main/"
+// README outside GitHub: "https://raw.githubusercontent.com/Max-src/ha-dream-maker-feel-fan-plus/main/"
 // (docs/RELEASING.md), then run npm run docs:readme.
 const IMAGE_URL = "";
 const COLUMNS = 3;

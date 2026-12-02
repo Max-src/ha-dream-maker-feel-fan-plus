@@ -1,8 +1,8 @@
 # Changelog
 
-Notable changes to the Dream Maker Feel Fan Plus (Novita GreenFan F-3+) integration. Releases
-follow [semantic versioning](https://semver.org/); how a release is made is in
-[docs/RELEASING.md](docs/RELEASING.md).
+Notable changes to the Dream Maker Feel Fan Plus integration (the fan is also sold as the
+Novita GreenFan F-3+). Releases follow [semantic versioning](https://semver.org/); how a
+release is made is in [docs/RELEASING.md](docs/RELEASING.md).
 
 ## [Unreleased]
 

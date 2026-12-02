@@ -16,7 +16,7 @@
 | `diagnostics.py` | Diagnostics download: each device's model, protocol and state, identifiers removed |
 | `frontend.py` | Serves the card (`www/`, revalidated on every load) and registers it as a dashboard resource, versioned with the manifest's version |
 | `strings.json`, `translations/en.json` | Texts: config flow, entities, errors, repairs. Keep both identical |
-| `brand/` | The integration's icon in Home Assistant (`npm run brand:icon` draws it from the card's fan) |
+| `brand/` | The integration's icon in Home Assistant (`icon.png` 256 px, `icon@2x.png` 512 px) |
 | `certs/` | The client certificate the cloud requires, valid until 17 August 2030 |
 | `www/` | The dashboard card (below) |
 
@@ -33,7 +33,7 @@ Plain ES modules, no build step and no dependency: Home Assistant serves them as
 | `fan-model.js` | Finds the fan's related entities (by translation key on its device), reads its state (`readFan`), sends commands (`fanActions`), animation timings (`motion`) |
 | `controls.js` | Speed controls (slider, bar, dial, steps) and button groups, with their styles |
 | `fan-visual-2d.js`, `fan-visual-3d.js` | The two drawings. Same interface: `update(state)`, `setActive(bool)`, `destroy()` |
-| `fan-blades.js` | The blade shape both drawings (and the icon) share |
+| `fan-blades.js` | The blade shape both drawings share |
 | `styles.js` | The card's layout and look |
 | `strings.js` | The card's texts (English) |
 | `log.js` | Console messages, prefixed `dream-maker-fan`; debug ones with `localStorage.dreammaker_debug = 1` |

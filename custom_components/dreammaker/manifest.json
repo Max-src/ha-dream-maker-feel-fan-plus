@@ -1,6 +1,6 @@
 {
   "domain": "dreammaker",
-  "name": "Dream Maker Feel Fan Plus (Novita GreenFan F-3+)",
+  "name": "Dream Maker Feel Fan Plus",
   "after_dependencies": [
     "frontend",
     "lovelace"
@@ -12,10 +12,10 @@
   "dependencies": [
     "http"
   ],
-  "documentation": "https://github.com/Max-src/ha-dreammaker",
+  "documentation": "https://github.com/Max-src/ha-dream-maker-feel-fan-plus",
   "integration_type": "hub",
   "iot_class": "cloud_polling",
-  "issue_tracker": "https://github.com/Max-src/ha-dreammaker/issues",
+  "issue_tracker": "https://github.com/Max-src/ha-dream-maker-feel-fan-plus/issues",
   "requirements": [],
   "version": "0.4.0"
 }

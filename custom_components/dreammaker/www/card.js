@@ -511,5 +511,5 @@ registerCustomCard({
   name: "Dream Maker Feel Fan Plus",
   description: "Control a Dream Maker Feel Fan Plus / Novita GreenFan F-3+: 2D or 3D animated fan, speed, modes, oscillation, timer and settings.",
   preview: true,
-  documentationURL: "https://github.com/Max-src/ha-dreammaker#dashboard-card",
+  documentationURL: "https://github.com/Max-src/ha-dream-maker-feel-fan-plus#dashboard-card",
 });

@@ -28,7 +28,7 @@ The repository is private for now. Before making it public and listing it in HAC
 - [ ] **README images:** they are relative links, which GitHub shows to a private repository's
       members. HACS shows the README outside GitHub, so make them absolute: set `IMAGE_URL` in
       [tests/docs/card-docs-readme.cjs](../tests/docs/card-docs-readme.cjs) to
-      `https://raw.githubusercontent.com/Max-src/ha-dreammaker/main/`, run `npm run docs:readme`,
+      `https://raw.githubusercontent.com/Max-src/ha-dream-maker-feel-fan-plus/main/`, run `npm run docs:readme`,
       and prefix the README's other `images/...` links (the top pictures, the Home Assistant
       pages) the same way. `npm test` checks that both forms point to existing files.
 - [ ] **The HACS check** runs once the repository is public (the Validate workflow skips it
