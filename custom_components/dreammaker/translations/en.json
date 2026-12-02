@@ -28,19 +28,6 @@
     }
   },
   "entity": {
-    "fan": {
-      "fan": {
-        "state_attributes": {
-          "preset_mode": {
-            "state": {
-              "Direct": "Direct breeze",
-              "Natural": "Natural breeze",
-              "Smart": "Smart breeze"
-            }
-          }
-        }
-      }
-    },
     "switch": {
       "oscillation": {
         "name": "Oscillation"

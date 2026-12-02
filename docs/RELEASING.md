@@ -31,8 +31,10 @@ The repository is private for now. Before making it public and listing it in HAC
       `https://raw.githubusercontent.com/Max-src/ha-dreammaker/main/`, run `npm run docs:readme`,
       and prefix the README's other `images/...` links (the top pictures, the Home Assistant
       pages) the same way. `npm test` checks that both forms point to existing files.
-- [ ] **Repository settings:** a description, topics (`home-assistant`, `hacs`,
-      `home-assistant-custom`, `fan`), issues enabled.
+- [ ] **The HACS check** runs once the repository is public (the Validate workflow skips it
+      while it is private, as the HACS action can't read a private repository): check it passes.
+- [x] **Repository settings:** a description and topics (`home-assistant`, `hacs`,
+      `home-assistant-custom`, `fan`, `lovelace-card`) are set; issues are enabled.
 - [ ] **The client certificate** (`custom_components/dreammaker/certs/`): the cloud only
       accepts clients presenting it, so the integration can't work without it. Publishing it
       makes it public: decide that knowingly.
