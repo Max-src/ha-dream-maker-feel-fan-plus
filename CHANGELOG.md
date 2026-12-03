@@ -23,5 +23,6 @@ First public version.
   live values, speed and mode controls, oscillation, the auto-off timer and settings, in a
   visual editor with five styles of buttons and four of speed control. It adapts to narrow
   columns.
+  Optional quick buttons under the values: power, next mode, oscillation.
 - A blueprint to turn a fan on at a set time, and a dashboard made of built-in cards only.
 - Generated documentation screenshots of the card ([docs/DOCUMENTATION_SCREENSHOTS.md](docs/DOCUMENTATION_SCREENSHOTS.md)).

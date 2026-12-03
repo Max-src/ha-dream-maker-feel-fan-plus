@@ -14,7 +14,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .api import DreamMakerAuthError, DreamMakerClient, DreamMakerError
+from .api import DreamMakerAuthError, DreamMakerClient, DreamMakerError, DreamMakerSessionError
 from .const import (
     CONF_ACCOUNT,
     CONF_PASSWORD_MD5,
@@ -53,19 +53,22 @@ class DreamMakerCoordinator(DataUpdateCoordinator[dict[str, dict]]):
         hass: HomeAssistant,
         entry: ConfigEntry,
         client: DreamMakerClient,
-        installer: bool,
     ) -> None:
         super().__init__(
             hass,
             _LOGGER,
+            config_entry=entry,
             name=DOMAIN,
             update_interval=timedelta(
                 seconds=entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
             ),
+            always_update=False,
         )
-        self.entry = entry
         self.client = client
-        self._installer = installer
+        # One sign-in at a time: each replaces the client's app_key.
+        self._login_lock = asyncio.Lock()
+        # device_id -> lock: one command at a time per fan (one property per command)
+        self._send_locks: dict[str, asyncio.Lock] = {}
         # device_id -> {key: (value, expiry_monotonic)}
         self._optimistic: dict[str, dict[str, tuple[object, float]]] = {}
         # Unsupported devices already reported in the log (once each).
@@ -109,7 +112,10 @@ class DreamMakerCoordinator(DataUpdateCoordinator[dict[str, dict]]):
 
         supported = [dev for dev in devices if self._keep(dev)]
         # Full state of every fan at once: one slow device doesn't delay the others.
-        full = await asyncio.gather(*(self._read_full_status(dev) for dev in supported))
+        try:
+            full = await asyncio.gather(*(self._read_full_status(dev) for dev in supported))
+        except DreamMakerAuthError as err:
+            raise ConfigEntryAuthFailed(f"Dream Maker refused the sign-in: {err}") from err
 
         result: dict[str, dict] = {}
         for dev, full_status in zip(supported, full, strict=True):
@@ -117,8 +123,12 @@ class DreamMakerCoordinator(DataUpdateCoordinator[dict[str, dict]]):
             status: dict = {}
             # device/list reports a small live subset (power, mode).
             status.update(dev.get("device_data") or {})
-            # The full state (speed, roll_angle, light, ...), when the read worked.
-            status.update(full_status)
+            if full_status is None:
+                # the read failed: keep the fan's last known state until the next one
+                status.update(((self.data or {}).get(device_id) or {}).get("status") or {})
+            else:
+                # The full state (speed, roll_angle, light, ...).
+                status.update(full_status)
             # Keep values the user just set until the cloud catches up.
             result[device_id] = {"info": dev, "status": self._apply_optimistic(device_id, status)}
 
@@ -146,43 +156,51 @@ class DreamMakerCoordinator(DataUpdateCoordinator[dict[str, dict]]):
         """The account's devices: read again about once a minute, else the last list."""
         now = time.monotonic()
         if force or self._devices is None or now - self._devices_read >= DEVICE_LIST_EVERY:
-            self._devices = await self._with_reauth(
-                lambda: self.client.device_list(self._installer)
-            )
+            self._devices = await self._with_reauth(self.client.device_list)
             self._devices_read = now
         return self._devices
 
-    async def _sign_in(self) -> None:
-        await self.client.login(
-            self.entry.data[CONF_ACCOUNT],
-            self.entry.data[CONF_PASSWORD_MD5],
-            self._installer,
-        )
+    async def _sign_in(self, stale_key: str | None = None) -> None:
+        """Sign in again; with `stale_key`, only if no other call did meanwhile."""
+        async with self._login_lock:
+            if stale_key is not None and self.client.app_key != stale_key:
+                return
+            await self.client.login(
+                self.config_entry.data[CONF_ACCOUNT],
+                self.config_entry.data[CONF_PASSWORD_MD5],
+            )
 
     async def _with_reauth(self, call: Callable[[], Awaitable[T]]) -> T:
-        """Run a cloud call; if the session token expired, sign in again once and retry.
+        """Run a cloud call; if the session expired, sign in again once and retry.
 
-        A refusal of the stored credentials themselves propagates
-        (DreamMakerAuthError): the caller asks the user to sign in again.
+        A refusal of the stored credentials at that sign-in propagates
+        (DreamMakerAuthError): the caller asks the user to sign in again. A session
+        still refused after it is a plain failure (DreamMakerSessionError).
         """
+        key = self.client.app_key
         try:
             return await call()
-        except DreamMakerAuthError as err:
+        except DreamMakerSessionError as err:
             _LOGGER.debug("Dream Maker session rejected (%s); signing in again", err)
-            await self._sign_in()
+            await self._sign_in(stale_key=key)
             return await call()
 
-    async def _read_full_status(self, dev: dict) -> dict:
-        """Try device/deviceinfo for the complete fan_status. Never fatal."""
+    async def _read_full_status(self, dev: dict) -> dict | None:
+        """Try device/deviceinfo for the complete fan_status; None if the read failed.
+
+        Not fatal, except refused credentials (DreamMakerAuthError) at a new sign-in.
+        """
         product_id = dev.get("product_id")
         device_id = dev.get("device_id")
         if not product_id or not device_id:
             return {}
         try:
-            data = await self.client.device_info(product_id, device_id)
+            data = await self._with_reauth(lambda: self.client.device_info(product_id, device_id))
+        except DreamMakerAuthError:
+            raise
         except DreamMakerError as err:
             _LOGGER.debug("deviceinfo read failed for %s: %s", device_id, err)
-            return {}
+            return None
         return self._extract_status(data)
 
     @staticmethod
@@ -237,19 +255,23 @@ class DreamMakerCoordinator(DataUpdateCoordinator[dict[str, dict]]):
                 translation_placeholders={"name": name},
             )
         ordered = sorted(props.items(), key=lambda kv: 0 if kv[0] == KEY_POWER else 1)
+        lock = self._send_locks.setdefault(device_id, asyncio.Lock())
         try:
-            for key, value in ordered:
-                await self._with_reauth(
-                    lambda key=key, value=value: self.client.control(
-                        device["product_id"],
-                        device["device_id"],
-                        int(device.get("resource_id", 0)),
-                        device.get("comm_version", ""),
-                        {key: value},
+            async with lock:
+                for key, value in ordered:
+                    await self._with_reauth(
+                        lambda key=key, value=value: self.client.control(
+                            device["product_id"],
+                            device["device_id"],
+                            int(device.get("resource_id", 0)),
+                            device.get("comm_version", ""),
+                            {key: value},
+                        )
                     )
-                )
+                    # this key took effect, even if a later one fails
+                    self.set_optimistic(device_id, {key: value})
         except DreamMakerAuthError as err:
-            self.entry.async_start_reauth(self.hass)
+            self.config_entry.async_start_reauth(self.hass)
             raise HomeAssistantError(
                 translation_domain=DOMAIN, translation_key="auth_failed"
             ) from err
@@ -259,5 +281,4 @@ class DreamMakerCoordinator(DataUpdateCoordinator[dict[str, dict]]):
                 translation_key="command_failed",
                 translation_placeholders={"name": name, "error": str(err)},
             ) from err
-        self.set_optimistic(device_id, props)
         await self.async_request_refresh()

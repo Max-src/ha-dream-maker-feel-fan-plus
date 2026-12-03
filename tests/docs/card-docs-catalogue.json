@@ -31,6 +31,23 @@
         "title": "A compact remote: no drawing, no values",
         "config": { "show_visual": false, "show_readout": false, "slider_style": "steps", "button_style": "icon" }
       },
+      "quick-buttons": {
+        "title": "Quick buttons under the values: power, next mode, oscillation, then the gear",
+        "config": { "quick_buttons": ["power", "next_mode", "oscillate"] }
+      },
+      "quick-buttons-3d": {
+        "title": "The same buttons under the 3D fan, with no control rows",
+        "config": {
+          "visual": "3d",
+          "readout_items": ["speed", "mode", "settings"],
+          "quick_buttons": ["power", "next_mode", "oscillate"],
+          "show_speed": false,
+          "show_mode": false,
+          "show_oscillation": false,
+          "show_timer": false,
+          "show_settings": false
+        }
+      },
       "values-only": {
         "title": "Values only: tap one to show its controls",
         "config": {
@@ -76,7 +93,7 @@
     },
     "editors": {
       "fan": {
-        "title": "The editor: the fan and the sections"
+        "title": "The editor: the fan"
       },
       "visual": {
         "title": "The editor: the fan drawing (3D)",
@@ -84,12 +101,12 @@
         "config": { "visual": "3d" }
       },
       "controls": {
-        "title": "The editor: the controls' appearance",
+        "title": "The editor: the controls",
         "open": "controls"
       },
-      "sections": {
-        "title": "The editor: the sections and values shown",
-        "open": "sections"
+      "readout": {
+        "title": "The editor: the values and quick buttons",
+        "open": "readout"
       }
     }
   }

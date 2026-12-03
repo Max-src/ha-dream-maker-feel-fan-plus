@@ -21,7 +21,6 @@ from custom_components.dreammaker.api import (
 )
 from custom_components.dreammaker.const import (
     CONF_ACCOUNT,
-    CONF_INSTALLER,
     CONF_PASSWORD_MD5,
     CONF_REGION,
     DOMAIN,
@@ -79,8 +78,10 @@ class FakeCloud:
 
     Knobs for the tests: `lagging` (commands are accepted but the state the cloud
     reports doesn't change yet), `session_valid` (False: the next request is
-    refused as an expired session), `failing_polls` (that many device-list reads
-    fail with a plain error first).
+    refused as an expired session), `session_broken` (every request but the
+    sign-in is refused as an expired session, signing in again or not),
+    `failing_polls` (that many device-list reads fail with a plain error first),
+    `failing_info` (the fans whose full-state read fails).
     """
 
     def __init__(self) -> None:
@@ -92,7 +93,9 @@ class FakeCloud:
         self.fail_login = False
         self.lagging = False
         self.session_valid = True
+        self.session_broken = False
         self.failing_polls = 0
+        self.failing_info: set[str] = set()
         self.logins = 0
         self.list_reads = 0
 
@@ -112,19 +115,21 @@ class FakeCloud:
 class FakeClient:
     def __init__(self, cloud: FakeCloud) -> None:
         self.cloud = cloud
+        self.app_key = ""
 
     def _check_session(self) -> None:
-        if not self.cloud.session_valid:
+        if self.cloud.session_broken or not self.cloud.session_valid:
             raise DreamMakerSessionError("app_key expired")
 
-    async def login(self, account: str, password_md5: str, installer: bool = False) -> dict:
+    async def login(self, account: str, password_md5: str) -> dict:
         if self.cloud.fail_login or password_md5 != self.cloud.password_md5:
             raise DreamMakerAuthError("Wrong password")
         self.cloud.logins += 1
         self.cloud.session_valid = True
-        return {"app_key": "key", "nickname": "Me"}
+        self.app_key = f"key{self.cloud.logins}"
+        return {"app_key": self.app_key, "nickname": "Me"}
 
-    async def device_list(self, installer: bool = False) -> list[dict]:
+    async def device_list(self) -> list[dict]:
         self._check_session()
         self.cloud.list_reads += 1
         if self.cloud.failing_polls:
@@ -134,6 +139,8 @@ class FakeClient:
 
     async def device_info(self, product_id: str, device_id: str) -> dict:
         self._check_session()
+        if device_id in self.cloud.failing_info:
+            raise DreamMakerError("network error talking to device/deviceinfo: TimeoutError")
         return {"fan_status": copy.deepcopy(self.cloud.statuses[device_id])}
 
     async def control(self, product_id, device_id, resource_id, comm_version, props) -> None:
@@ -151,7 +158,6 @@ def cloud() -> FakeCloud:
         patch("custom_components.dreammaker.DreamMakerClient", fake.client),
         patch("custom_components.dreammaker.config_flow.DreamMakerClient", fake.client),
         patch("custom_components.dreammaker.build_ssl_context", return_value=None),
-        patch("custom_components.dreammaker.config_flow.build_ssl_context", return_value=None),
     ):
         yield fake
 
@@ -167,6 +173,5 @@ def entry() -> MockConfigEntry:
             CONF_REGION: "de",
             CONF_ACCOUNT: ACCOUNT,
             CONF_PASSWORD_MD5: password_hash(PASSWORD),
-            CONF_INSTALLER: False,
         },
     )

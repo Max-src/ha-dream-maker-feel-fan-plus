@@ -38,6 +38,7 @@ const DEGREES_PER_PIXEL = 0.5;
 const KEY_STEP = 10; // degrees per arrow key
 const BUTTON_TURN = 20; // degrees per turn button press
 const TAP_SLOP = 6; // px a tap may move (more: a drag)
+const DOUBLE_TAP_MS = 300; // a tap waits this long: a second one resets the view instead
 const SAVE_DELAY = 500; // ms after the last turn
 const MAX_STEP_MS = 100; // a frame after a pause (tab hidden) doesn't jump the head
 const VIEW_KEY = "dreammaker_3d_view:";
@@ -223,7 +224,7 @@ export const fan3dStyles = `
 
 export class Fan3D {
   /**
-   * options: onTap() (a tap without drag), viewKey (where the view is
+   * options: onTap() (a tap without drag; none: tapping does nothing), viewKey (where the view is
    * remembered), stand (the whole stand, else a close-up of the head),
    * dragToRotate, showViewControls, labels {view, reset, left, right}.
    */
@@ -249,8 +250,8 @@ export class Fan3D {
       : "";
     container.innerHTML = `
       <div class="v3d">
-        <svg viewBox="${this._framing.viewBox}" tabindex="0" role="img" aria-label="${esc(labels.view)}"
-             class="${dragToRotate ? "" : "nodrag"}">
+        <svg viewBox="${this._framing.viewBox}" role="${onTap ? "button" : "img"}" aria-label="${esc(labels.view)}"
+             ${onTap || dragToRotate ? `tabindex="0"` : ""} class="${dragToRotate ? "" : "nodrag"}">
           <defs>
             <linearGradient id="${id}-side" x1="0" x2="1" y1="0" y2="0">
               <stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e3e6e9"/>
@@ -340,7 +341,15 @@ export class Fan3D {
   destroy() {
     cancelAnimationFrame(this._raf);
     this._raf = 0;
-    clearTimeout(this._saveTimer);
+    cancelAnimationFrame(this._drawRaf);
+    this._drawQueued = false;
+    clearTimeout(this._tapTimer);
+    if (this._saveTimer) {
+      // a view turned just now: remember it
+      clearTimeout(this._saveTimer);
+      this._saveTimer = 0;
+      this._saveView();
+    }
     this._resize.disconnect();
   }
 
@@ -348,12 +357,18 @@ export class Fan3D {
    * Where SVG units land in the drawing's box (scale and offset), as the browser
    * actually lays the SVG out: its screen transform, relative to the box.
    * Measured when the size changes, never per frame.
+   *
+   * Screen measures include the transforms of the page around the card (Home
+   * Assistant's dialogs open with a zoom animation): divided by that zoom
+   * (screen width / layout width) they are the box's own pixels, which the
+   * face layer is placed in, whatever the zoom at the time of measuring.
    */
   _measureFit() {
     const m = this._svg.getScreenCTM?.();
     const box = this._root.getBoundingClientRect();
-    if (!m || !box.width) return null;
-    return { scale: m.a, dx: m.e - box.left, dy: m.f - box.top };
+    const zoom = box.width / this._root.offsetWidth;
+    if (!m || !box.width || !zoom) return null;
+    return { scale: m.a / zoom, dx: (m.e - box.left) / zoom, dy: (m.f - box.top) / zoom };
   }
 
   _syncSpin() {
@@ -392,7 +407,7 @@ export class Fan3D {
   _requestDraw() {
     if (this._drawQueued) return;
     this._drawQueued = true;
-    requestAnimationFrame(() => {
+    this._drawRaf = requestAnimationFrame(() => {
       this._drawQueued = false;
       this._draw();
     });
@@ -511,7 +526,10 @@ export class Fan3D {
     const svg = this._svg;
     svg.addEventListener("pointerdown", (event) => {
       if (event.button !== 0) return;
-      this._press = { x: event.clientX, y: event.clientY, view: { ...this._view }, moved: false };
+      // a second press soon after a tap: a double-click, not two taps
+      const second = Boolean(this._tapTimer);
+      this._cancelTap();
+      this._press = { x: event.clientX, y: event.clientY, view: { ...this._view }, moved: false, second };
       if (this._drag) svg.setPointerCapture?.(event.pointerId);
     });
     svg.addEventListener("pointermove", (event) => {
@@ -528,11 +546,21 @@ export class Fan3D {
     const release = () => {
       const press = this._press;
       this._press = undefined;
-      if (press && !press.moved) this._onTap?.();
+      if (!press || press.moved || press.second || !this._onTap) return;
+      // with dragging on, a double-click resets the view: wait to see it isn't one
+      if (!this._drag) return this._onTap();
+      this._tapTimer = setTimeout(() => {
+        this._tapTimer = 0;
+        this._onTap();
+      }, DOUBLE_TAP_MS);
     };
     svg.addEventListener("pointerup", release);
     svg.addEventListener("pointercancel", () => (this._press = undefined));
-    svg.addEventListener("dblclick", () => this._drag && this._setView({ ...DEFAULT_VIEW }));
+    svg.addEventListener("dblclick", () => {
+      if (!this._drag) return;
+      this._cancelTap();
+      this._setView({ ...DEFAULT_VIEW });
+    });
     svg.addEventListener("keydown", (event) => {
       const v = this._view;
       const views = {
@@ -542,7 +570,7 @@ export class Fan3D {
         ArrowDown: { ...v, pitch: v.pitch - KEY_STEP },
         Home: { ...DEFAULT_VIEW },
       };
-      if (event.key === "Enter" || event.key === " ") {
+      if ((event.key === "Enter" || event.key === " ") && this._onTap) {
         event.preventDefault();
         this._onTap?.();
       } else if (this._drag && views[event.key]) {
@@ -559,11 +587,19 @@ export class Fan3D {
     });
   }
 
+  _cancelTap() {
+    clearTimeout(this._tapTimer);
+    this._tapTimer = 0;
+  }
+
   _setView({ yaw, pitch }) {
     this._view = { yaw: ((yaw % 360) + 360) % 360, pitch: clamp(pitch, PITCH_LIMITS) };
     this._requestDraw();
     clearTimeout(this._saveTimer);
-    this._saveTimer = setTimeout(() => this._saveView(), SAVE_DELAY);
+    this._saveTimer = setTimeout(() => {
+      this._saveTimer = 0;
+      this._saveView();
+    }, SAVE_DELAY);
   }
 
   _loadView() {

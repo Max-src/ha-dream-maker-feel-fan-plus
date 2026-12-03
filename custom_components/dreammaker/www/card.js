@@ -12,7 +12,9 @@
  * The readout shows the values chosen in `readout_items`. With
  * `readout_opens_controls` they are buttons: a tap scrolls to that control row
  * and highlights it, or, when that row is hidden in the config, shows it until
- * the value is tapped again.
+ * the value is tapped again. Under them, the `quick_buttons` (power, next
+ * mode, oscillation) act on the fan at once, drawn like the other button
+ * groups (`quick_button_style`); the settings gear joins their row.
  *
  * Performance: Home Assistant hands every card a new `hass` on any state
  * change in the house. The card only does work when one of ITS entities
@@ -50,6 +52,7 @@ const STAT_LABELS = {
 };
 // A value drawn as an icon rather than text (it opens its section like the others).
 const STAT_ICONS = { settings: "mdi:cog" };
+const QUICK_ICONS = { power: "mdi:power", next_mode: "mdi:circle-outline", oscillate: "mdi:arrow-left-right" };
 
 class DreamMakerFanCard extends HTMLElement {
   constructor() {
@@ -162,7 +165,7 @@ class DreamMakerFanCard extends HTMLElement {
     const shown = (html, on) => (on ? html : "");
     // Every control row is built, so a tapped readout value can show a hidden one.
     const row = (name, title, extra = "") => `
-      <div class="row" data-row="${name}" hidden>
+      <div class="row" id="row-${name}" data-row="${name}" hidden>
         <div class="label"><span>${label(title)}</span>${extra}</div>
         <div data-host="${name}"></div>
         ${name === "speed" ? `<div class="note"></div>` : ""}
@@ -170,13 +173,24 @@ class DreamMakerFanCard extends HTMLElement {
     // a value: a button opening its controls, or plain text
     const stat = (key) => {
       const text = STAT_LABELS[key];
-      const value = STAT_ICONS[key] ? `<ha-icon icon="${STAT_ICONS[key]}"></ha-icon>` : "–";
+      const icon = STAT_ICONS[key];
+      const value = icon ? `<ha-icon icon="${icon}"></ha-icon>` : "–";
       const content = `<span class="v" data-stat="${key}">${value}</span><span class="k">${label(text)}</span>`;
+      const cls = `stat${icon ? " icon" : ""}`;
       return c.readout_opens_controls
-        ? `<button type="button" class="stat tappable" data-action="reveal" data-value="${key}"
-             title="${esc(t(hass, "stat.open", { name: t(hass, text) }))}">${content}</button>`
-        : `<div class="stat">${content}</div>`;
+        ? `<button type="button" class="${cls} tappable" data-action="reveal" data-value="${key}"
+             aria-controls="row-${key}" title="${esc(t(hass, "stat.open", { name: t(hass, text) }))}">${content}</button>`
+        : `<div class="${cls}">${content}</div>`;
     };
+
+    // the values, then the quick buttons sharing one line (drawn on update),
+    // the settings gear at its end rather than alone on a line
+    const items = c.show_readout ? c.readout_items : [];
+    const gearInRow = c.quick_buttons.length > 0 && items.includes("settings");
+    const values = items.filter((key) => !(gearInRow && key === "settings")).map(stat).join("");
+    const quick = c.quick_buttons.length
+      ? `<div class="quick"><div class="quick-btns"></div>${gearInRow ? stat("settings") : ""}</div>`
+      : "";
 
     this._visual?.destroy();
     this._visual = undefined;
@@ -189,14 +203,14 @@ class DreamMakerFanCard extends HTMLElement {
           ${shown(`<div class="head"><span class="dot"></span><span class="name"></span><span class="sub"></span></div>`, c.show_header)}
           ${shown(`<div class="stage">
             ${shown(`<div class="visual${c.fan_tap === "none" ? " notap" : ""}"></div>`, c.show_visual)}
-            ${shown(`<div class="readout">${c.readout_items.map(stat).join("")}</div>`, c.show_readout)}
-          </div>`, c.show_visual || c.show_readout)}
+            ${shown(`<div class="readout">${values}${quick}</div>`, values || quick)}
+          </div>`, c.show_visual || values || quick)}
           ${row("speed", "section.speed", `<span class="pct"></span>`)}
           ${row("mode", "section.mode")}
           ${row("oscillation", "section.oscillation", `<span class="osc-state"></span>`)}
           ${row("timer", "section.timer", `<span class="timer-state"></span>`)}
           ${row("settings", "section.settings")}
-          <div class="fault" hidden><ha-icon icon="mdi:alert"></ha-icon><span>${label("fault")}</span></div>
+          <div class="fault" role="alert" hidden><ha-icon icon="mdi:alert"></ha-icon><span>${label("fault")}</span></div>
         </div>
       </ha-card>`;
 
@@ -215,6 +229,7 @@ class DreamMakerFanCard extends HTMLElement {
       timerState: $(".timer-state"),
       fault: $(".fault"),
       stats: byData("stat"),
+      quick: $(".quick-btns"),
       hosts: byData("host"),
       rows: byData("row"),
     };
@@ -232,14 +247,20 @@ class DreamMakerFanCard extends HTMLElement {
     const hass = this._hass;
     const onTap = () => this._onFanTap();
     if (c.visual === "3d") {
+      const name = c.name || hass.states[this._ids?.fan]?.attributes.friendly_name || c.entity;
+      const action = c.fan_tap === "none" ? "" : t(hass, c.fan_tap === "power" ? "power" : "more_info");
+      // what it is: a button when tapping does something, plus dragging when on
+      const view = action
+        ? t(hass, c.drag_to_rotate ? "view.label.tap_drag" : "view.label.tap", { name, action })
+        : t(hass, c.drag_to_rotate ? "view.label" : "view.label.still", { name });
       return new Fan3D(host, {
-        onTap,
+        onTap: action ? onTap : undefined,
         viewKey: c.view_id || c.entity, // its own view (editor-assigned), else the fan's
         stand: c.show_stand,
         dragToRotate: c.drag_to_rotate,
         showViewControls: c.show_view_controls,
         labels: {
-          view: t(hass, "view.label", { name: c.name || c.entity }),
+          view,
           reset: t(hass, "view.reset"),
           left: t(hass, "view.turn_left"),
           right: t(hass, "view.turn_right"),
@@ -266,6 +287,10 @@ class DreamMakerFanCard extends HTMLElement {
     if (!fan) {
       // nothing more to do until one of its entities changes (watchedStates)
       this._renderInto(el.wrap, `<ha-alert alert-type="warning">${esc(t(hass, "error.not_found", { entity: c.entity }))}</ha-alert>`);
+      // its drawing is gone with the controls: stop it, and don't redraw them
+      this._visual?.destroy();
+      this._visual = undefined;
+      this._fan = undefined;
       this._missing = true;
       return;
     }
@@ -279,7 +304,7 @@ class DreamMakerFanCard extends HTMLElement {
     el.wrap.classList.toggle("offline", !fan.available);
 
     if (el.name) {
-      el.name.textContent = c.name || fan.name || "Dream Maker Fan";
+      el.name.textContent = c.name || fan.name || t(hass, "default_name");
       el.dot.classList.toggle("on", fan.available);
       el.sub.textContent = t(hass, !fan.available ? "state.offline" : fan.on ? "state.running" : "state.standby");
     }
@@ -290,28 +315,29 @@ class DreamMakerFanCard extends HTMLElement {
       oscillating: fan.oscillation.on,
       angle: fan.angle.degrees,
       light: fan.switches.light.on,
-      animate: c.animate && !prefersReducedMotion(),
-      onLabel: t(hass, "value.on").toUpperCase(),
-      offLabel: t(hass, "value.off").toUpperCase(),
+      animate: c.animate && !this._reducedMotion(),
+      onLabel: t(hass, "value.on").toLocaleUpperCase(this._lang),
+      offLabel: t(hass, "value.off").toLocaleUpperCase(this._lang),
     });
 
-    this._updateReadout(fan);
     const buttons = { style: c.button_style, content: c.button_content };
     // each row: whether it has anything to show (its entities exist)
-    const has = {
+    const has = (this._has = {
       speed: this._updateSpeed(fan),
       mode: this._updateModes(fan, buttons),
       oscillation: this._updateOscillation(fan, buttons),
       timer: this._updateTimer(fan, buttons),
       settings: this._updateSettings(fan, buttons),
-    };
+    });
     for (const name of CONTROL_ROWS) {
+      if (!has[name]) this._revealed.delete(name); // nothing to show: nothing to open
       el.rows[name].hidden = !has[name] || !(c[`show_${name}`] || this._revealed.has(name));
     }
     el.fault.hidden = !fan.fault;
+    this._updateReadout(fan, has);
   }
 
-  _updateReadout(fan) {
+  _updateReadout(fan, has) {
     const hass = this._hass;
     const values = {
       speed: () => (fan.percentage != null ? `${fan.percentage}%` : "–"),
@@ -324,12 +350,34 @@ class DreamMakerFanCard extends HTMLElement {
             : t(hass, "value.off"),
       timer: () => (fan.timer.present ? tMinutes(hass, fan.timer.minutes) : "–"),
     };
+    if (this._el.quick) this._updateQuickButtons(fan);
     for (const [key, el] of Object.entries(this._el.stats)) {
       if (values[key]) el.textContent = values[key](); // an icon value stays as built
       if (this._config.readout_opens_controls) {
-        el.parentElement.setAttribute("aria-expanded", String(this._revealed.has(key)));
+        el.parentElement.setAttribute("aria-expanded", String(Boolean(has[key]) && this._revealed.has(key)));
       }
     }
+  }
+
+  /** The quick buttons the fan supports (icons only, named in their tooltip), lit while on. */
+  _updateQuickButtons(fan) {
+    const hass = this._hass;
+    const c = this._config;
+    const buttons = {
+      power: { present: true, on: fan.on, label: t(hass, "quick.power") },
+      next_mode: {
+        present: fan.modes.length > 1,
+        on: false, // a mode is always set: nothing to light
+        label: fan.modes.length > 1 ? t(hass, "quick.next_mode", { name: tValue(hass, "mode", nextMode(fan)) }) : "",
+      },
+      oscillate: { present: fan.oscillation.present, on: fan.oscillation.on, label: t(hass, "quick.oscillate") },
+    };
+    const items = c.quick_buttons.filter((key) => buttons[key].present).map((key) => ({
+      action: key, label: buttons[key].label, icon: QUICK_ICONS[key],
+      selected: fan.available && buttons[key].on, disabled: !fan.available,
+    }));
+    const style = c.quick_button_style === "auto" ? c.button_style : c.quick_button_style;
+    this._renderInto(this._el.quick, buttonGroup(items, { style, content: "icon" }));
   }
 
   _updateSpeed(fan) {
@@ -338,6 +386,7 @@ class DreamMakerFanCard extends HTMLElement {
     const hass = this._hass;
     // setting a speed also turns the fan on; never in Smart mode (the fan decides)
     const disabled = !fan.available || fan.smart;
+    let sliding = false;
     if (c.slider_style === "steps" && fan.gear.present) {
       this._renderInto(el.hosts.speed, buttonGroup(
         fan.gear.options.map((option) => ({
@@ -348,9 +397,11 @@ class DreamMakerFanCard extends HTMLElement {
       const style = c.slider_style === "steps" ? "slider" : c.slider_style;
       this._renderInto(el.hosts.speed, speedControl(style, { disabled, label: t(hass, "section.speed") }));
       const slider = el.hosts.speed.querySelector("[data-slider]");
-      if (!isSliding(slider)) setSliderValue(slider, fan.percentage);
+      sliding = isSliding(slider);
+      if (!sliding) setSliderValue(slider, fan.percentage);
     }
-    el.pct.textContent = fan.percentage != null ? `${fan.percentage}%` : "";
+    // while sliding, the label follows the slider (onLive)
+    if (!sliding) el.pct.textContent = fan.percentage != null ? `${fan.percentage}%` : "";
     el.note.textContent = fan.smart ? t(hass, "note.smart_speed") : "";
     return true;
   }
@@ -446,6 +497,12 @@ class DreamMakerFanCard extends HTMLElement {
     switch (action) {
       case "reveal":
         return this._reveal(value);
+      case "power":
+        return act.togglePower(fan.on);
+      case "next_mode":
+        return act.setMode(nextMode(fan));
+      case "oscillate":
+        return act.toggleOscillation(fan.oscillation.on);
       case "mode":
         return act.setMode(value);
       case "gear":
@@ -472,7 +529,7 @@ class DreamMakerFanCard extends HTMLElement {
    */
   _reveal(name) {
     const row = this._el.rows[name];
-    if (!row) return;
+    if (!row || !this._has?.[name]) return; // its row has nothing to show
     if (!this._config[`show_${name}`]) {
       if (this._revealed.has(name)) this._revealed.delete(name);
       else this._revealed.add(name);
@@ -484,7 +541,12 @@ class DreamMakerFanCard extends HTMLElement {
     row.classList.add("flash");
     clearTimeout(this._flashTimer);
     this._flashTimer = setTimeout(() => row.classList.remove("flash"), FLASH_MS);
-    row.scrollIntoView({ block: "nearest", behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    row.scrollIntoView({ block: "nearest", behavior: this._reducedMotion() ? "auto" : "smooth" });
+  }
+
+  /** The system asks for reduced motion (the query held while connected). */
+  _reducedMotion() {
+    return this._motionQuery ? this._motionQuery.matches : prefersReducedMotion();
   }
 
   _onFanTap() {
@@ -503,6 +565,12 @@ class DreamMakerFanCard extends HTMLElement {
       detail: { message: message || t(this._hass, "error.action") }, bubbles: true, composed: true,
     }));
   }
+}
+
+/** The mode after the current one, in the fan's order (the first when none is set). */
+function nextMode(fan) {
+  const i = fan.modes.indexOf(fan.mode);
+  return fan.modes[(i + 1) % fan.modes.length];
 }
 
 defineOnce(CARD_TYPE, DreamMakerFanCard);

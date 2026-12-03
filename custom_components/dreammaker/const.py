@@ -11,7 +11,6 @@ CONF_REGION = "region"
 CONF_ACCOUNT = "account"
 CONF_PASSWORD = "password"  # the sign-in form's field; never stored
 CONF_PASSWORD_MD5 = "password_md5"  # what is stored: the hash the cloud expects
-CONF_INSTALLER = "installer"
 
 CONF_SCAN_INTERVAL = "scan_interval"  # option: seconds between cloud polls
 DEFAULT_SCAN_INTERVAL = 15

@@ -21,12 +21,14 @@ export const BUTTON_CONTENTS = ["icon_text", "text", "icon"];
 /** What tapping the fan drawing does. */
 export const FAN_TAP = ["power", "more_info", "none"];
 
-/** Card parts that can be hidden (show_<name>), in display order. */
-export const SECTIONS = ["visual", "readout", "speed", "mode", "oscillation", "timer", "settings"];
 /** The control rows, in display order. */
 export const CONTROL_ROWS = ["speed", "mode", "oscillation", "timer", "settings"];
 /** The values the readout can show, in display order; each opens its own row. */
 export const READOUT_ITEMS = ["speed", "mode", "oscillation", "timer", "settings"];
+/** Round buttons under the values that act on the fan at once, in display order. */
+export const QUICK_BUTTONS = ["power", "next_mode", "oscillate"];
+/** The quick buttons' look: one of BUTTON_STYLES, or `auto` (the buttons' style). */
+export const QUICK_BUTTON_STYLES = ["auto", ...BUTTON_STYLES];
 
 export const DEFAULTS = Object.freeze({
   visual: "2d",
@@ -52,6 +54,8 @@ export const DEFAULTS = Object.freeze({
   show_settings: true,
   // readout
   readout_items: Object.freeze([...READOUT_ITEMS]),
+  quick_buttons: Object.freeze([]),
+  quick_button_style: "auto",
   readout_opens_controls: true,
 });
 
@@ -74,6 +78,9 @@ export function withDefaults(config) {
   const items = Array.isArray(c.readout_items) ? c.readout_items : DEFAULTS.readout_items;
   c.readout_items = READOUT_ITEMS.filter((item) => items.includes(item));
   if (!c.readout_items.length) c.show_readout = false;
+  const quick = Array.isArray(c.quick_buttons) ? c.quick_buttons : [];
+  c.quick_buttons = QUICK_BUTTONS.filter((item) => quick.includes(item));
+  c.quick_button_style = oneOf(c.quick_button_style, QUICK_BUTTON_STYLES, DEFAULTS.quick_button_style);
   return c;
 }
 

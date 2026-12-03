@@ -15,7 +15,7 @@ from .const import (
     SPEED_GEARS,
 )
 from .coordinator import DreamMakerConfigEntry, DreamMakerCoordinator
-from .entity import DreamMakerEntity
+from .entity import DreamMakerEntity, async_add_per_fan
 
 
 async def async_setup_entry(
@@ -23,12 +23,14 @@ async def async_setup_entry(
     entry: DreamMakerConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    coordinator = entry.runtime_data
-    entities: list[DreamMakerEntity] = []
-    for device_id in coordinator.data:
-        entities.append(DreamMakerAngleSelect(coordinator, device_id))
-        entities.append(DreamMakerSpeedSelect(coordinator, device_id))
-    async_add_entities(entities)
+    async_add_per_fan(
+        entry,
+        async_add_entities,
+        lambda coordinator, device_id: [
+            DreamMakerAngleSelect(coordinator, device_id),
+            DreamMakerSpeedSelect(coordinator, device_id),
+        ],
+    )
 
 
 class DreamMakerAngleSelect(DreamMakerEntity, SelectEntity):

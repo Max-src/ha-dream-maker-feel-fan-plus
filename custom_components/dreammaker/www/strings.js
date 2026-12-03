@@ -12,6 +12,7 @@
 const STRINGS = {
   en: {
     // card
+    "default_name": "Dream Maker Fan",
     "state.running": "Running",
     "state.standby": "Standby",
     "state.offline": "Offline",
@@ -20,6 +21,9 @@ const STRINGS = {
     "stat.oscillation": "Oscillation",
     "stat.auto_off": "Auto-off",
     "stat.settings": "Settings",
+    "quick.power": "Turn the fan on or off",
+    "quick.next_mode": "Next mode: {name}",
+    "quick.oscillate": "Start or stop oscillation",
     "section.speed": "Fan speed",
     "section.mode": "Mode",
     "section.oscillation": "Oscillation",
@@ -52,6 +56,9 @@ const STRINGS = {
     "view.turn_left": "Turn left",
     "view.turn_right": "Turn right",
     "view.label": "{name}: drag to turn the 3D view",
+    "view.label.still": "{name}",
+    "view.label.tap": "{name}: {action}",
+    "view.label.tap_drag": "{name}: {action}, or drag to turn the 3D view",
     "mode.Direct": "Direct",
     "mode.Natural": "Natural",
     "mode.Smart": "Smart",
@@ -62,8 +69,8 @@ const STRINGS = {
     // editor: sections
     "editor.section.fan": "Fan",
     "editor.section.visual": "Visualisation",
-    "editor.section.controls": "Controls appearance",
-    "editor.section.sections": "Sections shown",
+    "editor.section.readout": "Values and quick buttons",
+    "editor.section.controls": "Controls",
     "editor.section.entities": "Related entities (auto-detected)",
     // editor: options
     "editor.entity": "Fan",
@@ -88,7 +95,7 @@ const STRINGS = {
     "editor.drag_to_rotate.helper": "Drag (or use the arrow keys) to turn the fan; double-click to reset. The view is remembered in this browser.",
     "editor.show_view_controls": "Show turn buttons",
     "editor.show_view_controls.helper": "Small buttons under the drawing to turn the 3D view and reset it.",
-    "editor.slider_style": "Speed control",
+    "editor.slider_style": "Speed control style",
     "editor.slider_style.slider": "Slider",
     "editor.slider_style.bar": "Bar",
     "editor.slider_style.dial": "Dial",
@@ -105,9 +112,16 @@ const STRINGS = {
     "editor.button_content.icon": "Icon",
     "editor.show_header": "Name and status",
     "editor.show_visual": "Fan drawing",
-    "editor.show_readout": "State readout",
+    "editor.show_readout": "Values at the top",
     "editor.readout_items": "Values shown",
     "editor.readout_items.helper": "Settings shows as a gear. A value left out is gone from the card's top: pair it with hiding its section to remove that feature entirely.",
+    "editor.quick_buttons": "Quick buttons",
+    "editor.quick_buttons.helper": "Buttons under the values that act on the fan at once. The settings gear joins their row.",
+    "editor.quick_buttons.power": "Power",
+    "editor.quick_buttons.next_mode": "Next mode",
+    "editor.quick_buttons.oscillate": "Oscillation on/off",
+    "editor.quick_button_style": "Quick buttons style",
+    "editor.quick_button_style.auto": "Same as the buttons",
     "editor.readout_opens_controls": "Tap a value to open its controls",
     "editor.readout_opens_controls.helper": "Tapping a value takes you to its controls. If their section is hidden, the tap shows it until you tap the value again.",
     "editor.show_speed": "Speed control",
@@ -128,7 +142,7 @@ const STRINGS = {
   },
 };
 
-/** The user's language ("fr" for "fr-CA") if the card has it, else "en". */
+/** The user's language (its base, e.g. "de" for "de-CH") if the card has it, else "en" (English only for now). */
 export function language(hass) {
   const wanted = (hass?.locale?.language || hass?.language || "en").toLowerCase();
   if (STRINGS[wanted]) return wanted;

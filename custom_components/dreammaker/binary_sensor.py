@@ -19,7 +19,7 @@ from .const import (
     KEY_DEVICE_EXCEPTION,
 )
 from .coordinator import DreamMakerConfigEntry, DreamMakerCoordinator
-from .entity import DreamMakerEntity
+from .entity import DreamMakerEntity, async_add_per_fan
 
 
 async def async_setup_entry(
@@ -27,9 +27,10 @@ async def async_setup_entry(
     entry: DreamMakerConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    coordinator = entry.runtime_data
-    async_add_entities(
-        DreamMakerFaultSensor(coordinator, device_id) for device_id in coordinator.data
+    async_add_per_fan(
+        entry,
+        async_add_entities,
+        lambda coordinator, device_id: [DreamMakerFaultSensor(coordinator, device_id)],
     )
 
 

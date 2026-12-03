@@ -8,7 +8,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import KEY_ROLL_CONTROL, ROLL_LEFT, ROLL_RIGHT
 from .coordinator import DreamMakerConfigEntry, DreamMakerCoordinator
-from .entity import DreamMakerEntity
+from .entity import DreamMakerEntity, async_add_per_fan
 
 
 async def async_setup_entry(
@@ -16,16 +16,14 @@ async def async_setup_entry(
     entry: DreamMakerConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    coordinator = entry.runtime_data
-    entities: list[DreamMakerRotateButton] = []
-    for device_id in coordinator.data:
-        entities.append(
-            DreamMakerRotateButton(coordinator, device_id, "left", ROLL_LEFT, "mdi:rotate-left")
-        )
-        entities.append(
-            DreamMakerRotateButton(coordinator, device_id, "right", ROLL_RIGHT, "mdi:rotate-right")
-        )
-    async_add_entities(entities)
+    async_add_per_fan(
+        entry,
+        async_add_entities,
+        lambda coordinator, device_id: [
+            DreamMakerRotateButton(coordinator, device_id, "left", ROLL_LEFT, "mdi:rotate-left"),
+            DreamMakerRotateButton(coordinator, device_id, "right", ROLL_RIGHT, "mdi:rotate-right"),
+        ],
+    )
 
 
 class DreamMakerRotateButton(DreamMakerEntity, ButtonEntity):

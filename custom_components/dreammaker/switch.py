@@ -17,7 +17,7 @@ from .const import (
     KEY_SOUND,
 )
 from .coordinator import DreamMakerConfigEntry, DreamMakerCoordinator
-from .entity import DreamMakerEntity
+from .entity import DreamMakerEntity, async_add_per_fan
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -61,11 +61,12 @@ async def async_setup_entry(
     entry: DreamMakerConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    coordinator = entry.runtime_data
-    async_add_entities(
-        DreamMakerSwitch(coordinator, device_id, desc)
-        for device_id in coordinator.data
-        for desc in SWITCHES
+    async_add_per_fan(
+        entry,
+        async_add_entities,
+        lambda coordinator, device_id: [
+            DreamMakerSwitch(coordinator, device_id, desc) for desc in SWITCHES
+        ],
     )
 
 

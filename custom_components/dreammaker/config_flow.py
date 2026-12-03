@@ -20,17 +20,17 @@ from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 import voluptuous as vol
 
+from . import CONFIG_VERSION, async_get_ssl_context
 from .api import (
     REGIONS,
     DreamMakerAuthError,
     DreamMakerClient,
     DreamMakerError,
-    build_ssl_context,
+    normalize_account,
     password_hash,
 )
 from .const import (
     CONF_ACCOUNT,
-    CONF_INSTALLER,
     CONF_PASSWORD,
     CONF_PASSWORD_MD5,
     CONF_REGION,
@@ -67,7 +67,7 @@ class DreamMakerConfigFlow(ConfigFlow, domain=DOMAIN):
     """Handle the account sign-in flow."""
 
     # 2: the password's hash is stored instead of the password (see __init__).
-    VERSION = 2
+    VERSION = CONFIG_VERSION
 
     @staticmethod
     @callback
@@ -80,7 +80,7 @@ class DreamMakerConfigFlow(ConfigFlow, domain=DOMAIN):
         """Try the credentials; the account data, or None with `errors` set."""
         session = async_get_clientsession(self.hass)
         try:
-            ssl_context = await self.hass.async_add_executor_job(build_ssl_context)
+            ssl_context = await async_get_ssl_context(self.hass)
             client = DreamMakerClient(session, ssl_context, region)
             return await client.login(account, password_md5)
         except DreamMakerAuthError as err:
@@ -96,7 +96,8 @@ class DreamMakerConfigFlow(ConfigFlow, domain=DOMAIN):
 
         if user_input is not None:
             region = user_input[CONF_REGION]
-            account = user_input[CONF_ACCOUNT]
+            # one spelling for the unique id, the stored account and the sign-in
+            account = normalize_account(user_input[CONF_ACCOUNT])
             password_md5 = password_hash(user_input[CONF_PASSWORD])
             data = await self._sign_in(region, account, password_md5, errors)
             if data is not None:
@@ -109,7 +110,6 @@ class DreamMakerConfigFlow(ConfigFlow, domain=DOMAIN):
                         CONF_REGION: region,
                         CONF_ACCOUNT: account,
                         CONF_PASSWORD_MD5: password_md5,
-                        CONF_INSTALLER: False,
                     },
                 )
 
@@ -135,12 +135,11 @@ class DreamMakerConfigFlow(ConfigFlow, domain=DOMAIN):
         errors: dict[str, str] = {}
         if user_input is not None:
             password_md5 = password_hash(user_input[CONF_PASSWORD])
-            data = await self._sign_in(
-                entry.data[CONF_REGION], entry.data[CONF_ACCOUNT], password_md5, errors
-            )
+            account = normalize_account(entry.data[CONF_ACCOUNT])
+            data = await self._sign_in(entry.data[CONF_REGION], account, password_md5, errors)
             if data is not None:
                 return self.async_update_reload_and_abort(
-                    entry, data_updates={CONF_PASSWORD_MD5: password_md5}
+                    entry, data_updates={CONF_ACCOUNT: account, CONF_PASSWORD_MD5: password_md5}
                 )
         return self.async_show_form(
             step_id="reauth_confirm",

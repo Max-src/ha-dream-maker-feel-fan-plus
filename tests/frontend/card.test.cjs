@@ -183,16 +183,131 @@ test("the card only redraws when one of its entities changes", async () => {
   await page.close();
 });
 
-test("editor saves only changed options, and gives a 3D card its own view", async () => {
+test("editor saves only changed options, and gives a card switched to 3D its own view", async () => {
   const { page } = await openPage();
   const saved = await page.evaluate(async () => {
-    const { saved } = window.mountEditor({ visual: "3d", slider_style: "slider" });
+    const { editor, saved } = window.mountEditor({ slider_style: "slider" });
     await new Promise((r) => setTimeout(r, 50));
+    const value = { type: "custom:dream-maker-fan-card", entity: window.FAN, slider_style: "slider", visual: "3d" };
+    editor.querySelector("ha-form").dispatchEvent(new CustomEvent("value-changed", { detail: { value } }));
     return saved.at(-1);
   });
   assert.equal(saved.visual, "3d");
   assert.equal(saved.slider_style, undefined, "a default is not written");
   assert.match(saved.view_id, /^[a-z0-9]+$/);
+  await page.close();
+});
+
+test("editor: opening a 3D card without a view id changes nothing", async () => {
+  const { page } = await openPage();
+  const saved = await page.evaluate(async () => {
+    const { saved } = window.mountEditor({ visual: "3d" });
+    await new Promise((r) => setTimeout(r, 50));
+    return saved;
+  });
+  assert.deepEqual(saved, []);
+  await page.close();
+});
+
+/** A pointer event a test sends (bubbles out of the shadow root, like a real one). */
+const POINTER = { bubbles: true, composed: true, cancelable: true, pointerId: 1, button: 0, isPrimary: true };
+
+test("bar: a cancelled drag (a phone scroll) sends nothing and goes back", async () => {
+  const { page } = await openPage();
+  const result = await page.evaluate((POINTER) => {
+    const root = window.mountCard({ slider_style: "bar" }).shadowRoot;
+    const bar = root.querySelector('[data-slider="bar"]');
+    const rect = bar.getBoundingClientRect();
+    const at = (share) => ({ ...POINTER, clientX: rect.left + rect.width * share, clientY: rect.top + 5 });
+    window.calls.length = 0;
+    bar.dispatchEvent(new PointerEvent("pointerdown", at(0.2)));
+    const during = root.querySelector(".pct").textContent;
+    bar.dispatchEvent(new PointerEvent("pointercancel", at(0.2)));
+    return { calls: window.calls.length, during, value: bar.dataset.value, pct: root.querySelector(".pct").textContent, sliding: "sliding" in bar.dataset };
+  }, POINTER);
+  assert.notEqual(result.during, "62%");
+  assert.deepEqual({ ...result, during: undefined }, { calls: 0, during: undefined, value: "62", pct: "62%", sliding: false });
+  await page.close();
+});
+
+test("slider: a drag back to its start still follows the fan afterwards", async () => {
+  const { page } = await openPage();
+  const result = await page.evaluate((POINTER) => {
+    const card = window.mountCard();
+    const range = card.shadowRoot.querySelector('[data-slider="range"]');
+    window.calls.length = 0;
+    range.dispatchEvent(new PointerEvent("pointerdown", POINTER));
+    for (const v of [80, 62]) {
+      range.value = v;
+      range.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    range.dispatchEvent(new PointerEvent("pointerup", POINTER)); // no change: it ended where it started
+    window.updateCard(card, { [window.FAN]: { attributes: { percentage: 30 } } });
+    return { calls: window.calls.length, value: range.value, pct: card.shadowRoot.querySelector(".pct").textContent };
+  }, POINTER);
+  assert.deepEqual(result, { calls: 0, value: "30", pct: "30%" });
+  await page.close();
+});
+
+test("3D: a double-click resets the view without tapping, a single tap toggles power", async () => {
+  const { page } = await openPage();
+  const box = await page.evaluate(() => {
+    const card = window.mountCard({ visual: "3d" });
+    window.calls.length = 0;
+    const r = card.shadowRoot.querySelector(".v3d svg").getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  });
+  await page.mouse.dblclick(box.x, box.y);
+  await page.waitForTimeout(450);
+  const afterDouble = await page.evaluate(() => window.calls.length);
+  await page.mouse.click(box.x, box.y);
+  await page.waitForTimeout(450);
+  const afterSingle = await page.evaluate(() => window.calls.map(([d, s]) => `${d}.${s}`));
+  assert.equal(afterDouble, 0);
+  assert.deepEqual(afterSingle, ["fan.turn_off"]);
+  await page.close();
+});
+
+test("3D: a fan that disappears stops its drawing", async () => {
+  const { page } = await openPage();
+  const result = await page.evaluate(() => {
+    const card = window.mountCard({ visual: "3d" });
+    const visual = card._visual;
+    let destroyed = false;
+    const destroy = visual.destroy.bind(visual);
+    visual.destroy = () => {
+      destroyed = true;
+      destroy();
+    };
+    const hass = card._hass;
+    const { [window.FAN]: gone, ...states } = hass.states;
+    card.hass = { ...hass, states };
+    card._redraw(); // e.g. the reduced-motion setting changed: nothing to rebuild
+    const root = card.shadowRoot;
+    return {
+      gone: Boolean(gone), destroyed, visual: card._visual, raf: visual._raf,
+      alert: Boolean(root.querySelector("ha-alert")), rows: root.querySelectorAll("[data-row]").length,
+    };
+  });
+  assert.deepEqual(result, { gone: true, destroyed: true, visual: undefined, raf: 0, alert: true, rows: 0 });
+  await page.close();
+});
+
+test("readout: a value whose section has nothing to show doesn't open it", async () => {
+  const { page } = await openPage();
+  const result = await page.evaluate(() => {
+    const root = window.mountCard({ show_timer: false }, { "number.fan_auto_off_timer": { state: "unavailable" } }).shadowRoot;
+    const value = root.querySelector('button[data-action="reveal"][data-value="timer"]');
+    value.click();
+    const mode = root.querySelector('button[data-action="reveal"][data-value="mode"]');
+    return {
+      expanded: value.getAttribute("aria-expanded"),
+      hidden: root.querySelector('[data-row="timer"]').hidden,
+      controls: root.getElementById(mode.getAttribute("aria-controls"))?.dataset.row,
+      fault: root.querySelector(".fault").getAttribute("role"),
+    };
+  });
+  assert.deepEqual(result, { expanded: "false", hidden: true, controls: "mode", fault: "alert" });
   await page.close();
 });
 
@@ -218,6 +333,56 @@ test("the settings gear shows the hidden settings section", async () => {
     return [before, hidden(), Boolean(root.querySelector('[data-stat="settings"] ha-icon'))];
   });
   assert.deepEqual(states, [true, false, true]);
+  await page.close();
+});
+
+test("quick buttons are opt-in, and act on the fan at once", async () => {
+  const { page } = await openPage();
+  const result = await page.evaluate(() => {
+    const byDefault = window.mountCard({}).shadowRoot.querySelectorAll(".quick").length;
+    const root = window.mountCard({ quick_buttons: ["oscillate", "power", "next_mode"] }).shadowRoot;
+    const button = (key) => root.querySelector(`button[data-action="${key}"]`);
+    const pressed = ["power", "oscillate"].map((key) => button(key).getAttribute("aria-pressed"));
+    window.calls.length = 0;
+    for (const key of ["power", "next_mode", "oscillate"]) button(key).click();
+    const order = [...root.querySelectorAll(".quick button")].map((b) => b.dataset.action === "reveal" ? b.dataset.value : b.dataset.action);
+    // the quick buttons' style: the buttons' by default, or their own
+    const styleOf = (config) => window.mountCard(config).shadowRoot.querySelector(".quick-btns .dm-btns").className;
+    const styles = [
+      styleOf({ quick_buttons: ["power"], button_style: "outline" }),
+      styleOf({ quick_buttons: ["power"], button_style: "outline", quick_button_style: "icon" }),
+    ];
+    return { byDefault, order, styles, pressed, calls: window.calls.map(([d, s, data]) => `${d}.${s}:${data.preset_mode ?? data.entity_id}`) };
+  });
+  assert.deepEqual(result, {
+    byDefault: 0,
+    order: ["power", "next_mode", "oscillate", "settings"], // the gear ends the row
+    styles: ["dm-btns s-outline c-icon", "dm-btns s-icon c-icon"],
+    pressed: ["true", "true"],
+    calls: ["fan.turn_off:fan.dream_maker_feel_fan_plus", "fan.set_preset_mode:Smart", "switch.turn_off:switch.fan_oscillation"],
+  });
+  await page.close();
+});
+
+test("3D: the face stays on the drum inside a zoomed dialog", async () => {
+  const { page } = await openPage();
+  const transforms = await page.evaluate(async () => {
+    const face = async (zoom) => {
+      const card = window.mountCard({ visual: "3d", layout: "side" });
+      // measured while zoomed (a dialog's opening animation), then the zoom ends
+      card.style.cssText = `display:block; transform:scale(${zoom}); transform-origin:0 0`;
+      await new Promise((ok) => setTimeout(ok, 150));
+      card.style.transform = "";
+      await new Promise((ok) => setTimeout(ok, 50));
+      const transform = card.shadowRoot.querySelector(".face").style.transform;
+      card.remove();
+      return transform;
+    };
+    return [await face(1), await face(0.8)];
+  });
+  // the head sweeps between the two captures: compare within a pixel (zoom alone was 20 % off)
+  const [plain, zoomed] = transforms.map((m) => m.match(/-?[\d.]+/g).map(Number));
+  assert.ok(zoomed.every((v, i) => Math.abs(v - plain[i]) < (i < 4 ? 0.01 : 1)), `${transforms}`);
   await page.close();
 });
 

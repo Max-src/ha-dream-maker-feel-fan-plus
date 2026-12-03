@@ -173,21 +173,18 @@ All options are set in the card editor, in five sections:
 
 | Section | Options |
 | --- | --- |
-| **Fan** | The fan (only fans of this integration are listed) and an optional name |
-| **Visualisation** | 2D or 3D; layout; animation; what tapping the fan does; for 3D, whole stand or head close-up, drag to rotate, turn buttons. Shown while the fan drawing is on |
-| **Controls appearance** | Speed control style; button style; button content |
-| **Sections shown** | Each part of the card on or off, the fan drawing included |
+| **Fan** | The fan (only fans of this integration are listed), an optional name, the name and status line |
+| **Visualisation** | The fan drawing on or off; 2D or 3D; layout; animation; what tapping the fan does; for 3D, whole stand or head close-up, drag to rotate, turn buttons |
+| **Values and quick buttons** | The values at the top: which, and whether tapping one opens its controls; the quick buttons |
+| **Controls** | Each control row on or off; speed control style; button style; button content |
 | **Related entities** | Found automatically from the fan's device; set one only to override it |
 
 <!-- card-docs:fan:editors:start -->
 <table>
   <tr>
-    <td valign="top"><img src="images/cards/fan-editor-fan.png" alt="Dream Maker fan card: The editor: the fan and the sections" width="280"><br>The editor: the fan and the sections</td>
+    <td valign="top"><img src="images/cards/fan-editor-fan.png" alt="Dream Maker fan card: The editor: the fan" width="280"><br>The editor: the fan</td>
     <td valign="top"><img src="images/cards/fan-editor-visual.png" alt="Dream Maker fan card: The editor: the fan drawing (3D)" width="280"><br>The editor: the fan drawing (3D)</td>
-    <td valign="top"><img src="images/cards/fan-editor-controls.png" alt="Dream Maker fan card: The editor: the controls&#39; appearance" width="280"><br>The editor: the controls&#39; appearance</td>
-  </tr>
-  <tr>
-    <td valign="top"><img src="images/cards/fan-editor-sections.png" alt="Dream Maker fan card: The editor: the sections and values shown" width="280"><br>The editor: the sections and values shown</td>
+    <td valign="top"><img src="images/cards/fan-editor-controls.png" alt="Dream Maker fan card: The editor: the controls" width="280"><br>The editor: the controls</td>
   </tr>
 </table>
 <!-- card-docs:fan:editors:end -->
@@ -219,6 +216,8 @@ entity: fan.dream_maker_feel_fan_plus
 | `show_visual` | `true`, `false` | `true` | The fan drawing |
 | `show_readout` | `true`, `false` | `true` | The values at the top |
 | `readout_items` | list of `speed`, `mode`, `oscillation`, `timer`, `settings` | all five | Which values the top shows. To remove a feature entirely (say oscillation), leave it out here and set its `show_...` to `false` |
+| `quick_buttons` | list of `power`, `next_mode`, `oscillate` | none | Buttons under the values that act at once: on/off, the next mode, oscillation on/off. Highlighted while on; the settings gear joins their row |
+| `quick_button_style` | `auto`, `filled`, `outline`, `segmented`, `flat`, `icon` | `auto` | The quick buttons' look; `auto` follows `button_style` |
 | `readout_opens_controls` | `true`, `false` | `true` | Tap a value to open its controls: scrolls to them, or shows their section while it is hidden |
 | `show_speed` | `true`, `false` | `true` | Speed control |
 | `show_mode` | `true`, `false` | `true` | Mode buttons |

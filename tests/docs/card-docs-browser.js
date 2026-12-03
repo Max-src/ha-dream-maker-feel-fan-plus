@@ -145,7 +145,7 @@ function checkEditor(editor) {
 /** An editor section's panel, once Home Assistant has loaded and drawn it. */
 const panelOf = (section) => section.shadowRoot?.querySelector("ha-expansion-panel");
 
-/** Open only the editor section named `open` (fan, visual, controls, sections, entities). */
+/** Open only the editor section named `open` (fan, visual, readout, controls, entities). */
 async function openSection(editor, open) {
   const sections = [...elements(editor)].filter((el) => el.localName === "ha-form-expandable");
   const wanted = `section_${open}`;

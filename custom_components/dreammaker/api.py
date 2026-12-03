@@ -57,16 +57,25 @@ class DreamMakerError(Exception):
 
 
 class DreamMakerAuthError(DreamMakerError):
-    """Authentication failed (bad credentials, wrong region, ...)."""
+    """The sign-in refused the credentials (wrong password, unknown account, ...)."""
 
 
-class DreamMakerSessionError(DreamMakerAuthError):
-    """The session (app_key) is no longer accepted: signing in again fixes it."""
+class DreamMakerSessionError(DreamMakerError):
+    """The session (app_key) is no longer accepted: signing in again may fix it.
+
+    Not an auth error: the stored credentials may well be fine.
+    """
 
 
 # How a refused session reads in an error message, whatever its code: the code of
 # an expired session isn't documented, so its wording is matched instead.
 _SESSION_HINTS = re.compile(r"token|app_?key|log ?in|sign ?in|expired|unauthori", re.IGNORECASE)
+
+
+def normalize_account(account: str) -> str:
+    """The account as signed in with and stored: no whitespace (case is kept: the
+    cloud's matching of it is unknown)."""
+    return "".join(account.split())
 
 
 def md5_16(text: str) -> str:
@@ -140,7 +149,7 @@ class DreamMakerClient:
             "version": VERSION,
         }
 
-    async def login(self, account: str, password_md5: str, installer: bool = False) -> dict:
+    async def login(self, account: str, password_md5: str) -> dict:
         """Sign in with the password's hash (password_hash) and keep the app_key.
 
         Returns the account data.
@@ -150,22 +159,22 @@ class DreamMakerClient:
         params = {
             "account": account,
             "password_md5": pwd_md5,
-            "type": "1" if installer else "0",
+            "type": "0",  # a regular (not installer) account
             "app_name": APP_NAME,
             "auth_key": auth_key(account, pwd_md5),
         }
         data = await self._request(
-            "GET", "user/account", params=params, headers=self._headers(app_key="")
+            "GET", "user/account", params=params, headers=self._headers(app_key=""), login=True
         )
         data = data or {}
         self.app_key = data.get("app_key", "")
         if not self.app_key:
-            raise DreamMakerAuthError("login did not return an app_key")
+            raise DreamMakerError("login did not return an app_key")
         return data
 
-    async def device_list(self, installer: bool = False) -> list[dict]:
+    async def device_list(self) -> list[dict]:
         """Return the flat list of devices across all groups on the account."""
-        data = await self._request("GET", "device/list", params={"type": "1" if installer else "0"})
+        data = await self._request("GET", "device/list", params={"type": "0"})
         devices: list[dict] = []
         for group in (data or {}).get("devices", []):
             devices.extend(group.get("device_list", []))
@@ -207,7 +216,13 @@ class DreamMakerClient:
         params: dict | None = None,
         json_body: dict | None = None,
         headers: dict | None = None,
+        login: bool = False,
     ):
+        """One cloud call; its `data`.
+
+        Only the sign-in (`login`) reports refused credentials (DreamMakerAuthError);
+        a refusal of any other call is a session error (DreamMakerSessionError).
+        """
         url = self._api + path
         try:
             async with self._session.request(
@@ -221,10 +236,13 @@ class DreamMakerClient:
             ) as resp:
                 text = await resp.text()
                 status = resp.status
-        except aiohttp.ClientError as err:
-            raise DreamMakerError(f"network error talking to {path}: {err}") from err
+        except (aiohttp.ClientError, TimeoutError) as err:
+            # never aiohttp's text: it can hold the URL, query (password hash) included
+            raise DreamMakerError(f"network error talking to {path}: {type(err).__name__}") from err
 
         if status in (401, 403):
+            if login:
+                raise DreamMakerError(f"{path}: HTTP {status}")
             raise DreamMakerSessionError(f"{path}: HTTP {status}")
 
         try:
@@ -237,12 +255,14 @@ class DreamMakerClient:
                 f"unexpected response from {path} (HTTP {status}): {snippet}"
             ) from err
 
+        if not isinstance(payload, dict):
+            raise DreamMakerError(f"unexpected response from {path} (HTTP {status})")
         code = payload.get("code", -1)
         if code != 0:
             msg = payload.get("msg", "")
-            if code in _AUTH_CODES:
+            if login and code in _AUTH_CODES:
                 raise DreamMakerAuthError(_AUTH_MESSAGES.get(code, f"code {code}: {msg}"))
-            if _SESSION_HINTS.search(str(msg)):
+            if not login and (code in _AUTH_CODES or _SESSION_HINTS.search(str(msg))):
                 raise DreamMakerSessionError(f"{path}: code {code}: {msg}")
             # logged with its code, so an unknown session-expiry code can be added above
             _LOGGER.debug("%s failed: code %s, %r", path, code, msg)

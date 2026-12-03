@@ -35,7 +35,7 @@ has a `title` (the caption) and may set:
 | `dark` | Home Assistant's dark theme |
 | `width` | The column, default 440 px |
 | `view` | 3D: `{yaw, pitch}`, as if turned by dragging |
-| `open` | Editors: the section shown open (`fan`, `visual`, `controls`, `sections`, `entities`) |
+| `open` | Editors: the section shown open (`fan`, `visual`, `readout`, `controls`, `entities`) |
 
 The fan is the browser tests' ([tests/frontend/fixture.js](../tests/frontend/fixture.js)):
 "Bedroom fan" at 62 % in Natural breeze, oscillating over 90°, auto-off in 30 minutes, the

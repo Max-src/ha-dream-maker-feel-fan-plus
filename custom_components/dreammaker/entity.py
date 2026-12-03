@@ -2,11 +2,38 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable, Iterable
+
+from homeassistant.core import callback
 from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers.entity import Entity
+from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN, MANUFACTURER, MODEL_NAMES
-from .coordinator import DreamMakerCoordinator
+from .coordinator import DreamMakerConfigEntry, DreamMakerCoordinator
+
+
+@callback
+def async_add_per_fan(
+    entry: DreamMakerConfigEntry,
+    async_add_entities: AddEntitiesCallback,
+    make: Callable[[DreamMakerCoordinator, str], Iterable[Entity]],
+) -> None:
+    """Add each fan's entities (`make`), now and for fans that join the account later."""
+    coordinator = entry.runtime_data
+    added: set[str] = set()
+
+    @callback
+    def _add_new_fans() -> None:
+        new = [device_id for device_id in coordinator.data or {} if device_id not in added]
+        if not new:
+            return
+        added.update(new)
+        async_add_entities([entity for device_id in new for entity in make(coordinator, device_id)])
+
+    _add_new_fans()
+    entry.async_on_unload(coordinator.async_add_listener(_add_new_fans))
 
 
 class DreamMakerEntity(CoordinatorEntity[DreamMakerCoordinator]):

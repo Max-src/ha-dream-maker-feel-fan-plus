@@ -36,7 +36,7 @@ export const cardStyles = `
   .layout-stacked .readout { flex:0 0 auto; display:flex; flex-wrap:wrap; }
   .layout-stacked .stat { flex:1 0 auto; }
   /* the settings gear takes only its own width, so it stays on the values' line */
-  .layout-stacked .stat:has([data-stat="settings"]) { flex:0 0 auto; }
+  .layout-stacked .stat.icon { flex:0 0 auto; }
   .stat { display:flex; flex-direction:column; align-items:flex-start; min-width:0; padding:4px 6px; margin:0;
     border:none; border-radius:8px; background:none; font:inherit; text-align:left; }
   /* readout_opens_controls: a value is a button that reaches (or shows) its controls */
@@ -50,6 +50,14 @@ export const cardStyles = `
   .stat .k { font-size:.72rem; color:var(--secondary-text-color); }
   .stat .v ha-icon { --mdc-icon-size:26px; color:var(--secondary-text-color); display:block; }
   .stat[aria-expanded="true"] .v ha-icon { color:var(--dm-accent); }
+
+  /* quick buttons: a button group (controls.js) sharing the line's width, so they
+     read as actions, not values. The settings gear ends the line, as a round icon. */
+  .quick { grid-column:1 / -1; flex:1 0 100%; display:flex; align-items:center; gap:8px; padding:4px 0 0; }
+  .quick-btns { flex:1 1 auto; min-width:0; }
+  .quick-btns .dm-btns { flex-wrap:nowrap; }
+  .quick .stat { flex:0 0 auto; width:40px; height:40px; padding:0; border-radius:50%; justify-content:center; align-items:center; }
+  .quick .stat .k { display:none; }
 
   .row { position:relative; isolation:isolate; display:flex; flex-direction:column; gap:6px; }
   /* reached from its readout value: a soft wash of the accent behind the row

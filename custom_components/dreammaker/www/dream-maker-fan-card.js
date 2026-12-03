@@ -8,7 +8,7 @@
  *   card.js            the card (layout, state, actions)
  *   editor.js          the visual editor (sections, options)
  *   options.js         option names, values and defaults (shared)
- *   strings.js         every visible word, English and French
+ *   strings.js         every visible word (English only for now)
  *   fan-model.js       related entities, the fan's state, its commands
  *   controls.js        button groups and speed controls, in every style
  *   fan-visual-2d.js   the flat animated fan

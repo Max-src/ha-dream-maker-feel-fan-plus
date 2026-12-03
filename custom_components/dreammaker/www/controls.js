@@ -125,6 +125,14 @@ function valueAt(el, event) {
 export function attachSliderHandlers(root, { onLive, onCommit }) {
   const sliderOf = (event) => event.target.closest?.("[data-slider]");
   let keyTimer;
+  let keyRange; // the native range last moved by a key (its changes are debounced)
+  const commitLater = (el, value) => {
+    clearTimeout(keyTimer);
+    keyTimer = setTimeout(() => {
+      delete el.dataset.sliding;
+      onCommit(value);
+    }, KEY_COMMIT_DELAY);
+  };
 
   // native range
   root.addEventListener("input", (event) => {
@@ -137,16 +145,34 @@ export function attachSliderHandlers(root, { onLive, onCommit }) {
   root.addEventListener("change", (event) => {
     const el = sliderOf(event);
     if (el?.dataset.slider !== "range") return;
+    if (el === keyRange) return commitLater(el, Number(el.value)); // one command, not one per press
     delete el.dataset.sliding;
     onCommit(Number(el.value));
+  });
+  // a drag back to its start fires no change: stop sliding anyway (nothing to send)
+  root.addEventListener("focusout", (event) => {
+    const el = sliderOf(event);
+    if (el?.dataset.slider === "range" && el !== keyRange) delete el.dataset.sliding;
   });
 
   // bar and dial: drag
   root.addEventListener("pointerdown", (event) => {
     const el = sliderOf(event);
-    if (!el || el.dataset.slider === "range" || el.getAttribute("aria-disabled") === "true") return;
+    if (el?.dataset.slider === "range") {
+      keyRange = undefined;
+      const done = () => {
+        window.removeEventListener("pointerup", done);
+        window.removeEventListener("pointercancel", done);
+        delete el.dataset.sliding;
+      };
+      window.addEventListener("pointerup", done);
+      window.addEventListener("pointercancel", done);
+      return;
+    }
+    if (!el || el.getAttribute("aria-disabled") === "true") return;
     event.preventDefault();
     el.setPointerCapture?.(event.pointerId);
+    const before = el.dataset.value ? Number(el.dataset.value) : undefined;
     el.dataset.sliding = "1";
     let value = valueAt(el, event);
     setSliderValue(el, value);
@@ -156,12 +182,17 @@ export function attachSliderHandlers(root, { onLive, onCommit }) {
       setSliderValue(el, value);
       onLive(value);
     };
-    const end = () => {
+    const end = (e) => {
       el.removeEventListener("pointermove", move);
       el.removeEventListener("pointerup", end);
       el.removeEventListener("pointercancel", end);
       delete el.dataset.sliding;
-      onCommit(value);
+      if (e.type === "pointerup") return onCommit(value);
+      // cancelled (e.g. the page scrolled on a phone): back to before, nothing sent
+      if (before !== undefined) {
+        setSliderValue(el, before);
+        onLive(before);
+      }
     };
     el.addEventListener("pointermove", move);
     el.addEventListener("pointerup", end);
@@ -171,7 +202,11 @@ export function attachSliderHandlers(root, { onLive, onCommit }) {
   // bar and dial: arrow keys (Home/End: the ends)
   root.addEventListener("keydown", (event) => {
     const el = sliderOf(event);
-    if (!el || el.dataset.slider === "range" || el.getAttribute("aria-disabled") === "true") return;
+    if (el?.dataset.slider === "range") {
+      keyRange = el;
+      return;
+    }
+    if (!el || el.getAttribute("aria-disabled") === "true") return;
     const current = Number(el.dataset.value) || SPEED_MIN;
     const next = {
       ArrowRight: current + KEY_STEP,
@@ -187,11 +222,7 @@ export function attachSliderHandlers(root, { onLive, onCommit }) {
     el.dataset.sliding = "1";
     setSliderValue(el, value);
     onLive(value);
-    clearTimeout(keyTimer);
-    keyTimer = setTimeout(() => {
-      delete el.dataset.sliding;
-      onCommit(value);
-    }, KEY_COMMIT_DELAY);
+    commitLater(el, value);
   });
 }
 
