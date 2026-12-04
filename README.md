@@ -152,17 +152,20 @@ it is. The options are explained below.
   </tr>
   <tr>
     <td valign="top"><img src="images/cards/fan-compact.png" alt="Dream Maker fan card: A compact remote: no drawing, no values" width="280"><br>A compact remote: no drawing, no values</td>
+    <td valign="top"><img src="images/cards/fan-2d.png" alt="Dream Maker fan card: 2D, with the quick buttons: power, next mode, oscillation, then the gear" width="280"><br>2D, with the quick buttons: power, next mode, oscillation, then the gear</td>
     <td valign="top"><img src="images/cards/fan-quick-buttons-3d.png" alt="Dream Maker fan card: The same buttons under the 3D fan, with no control rows" width="280"><br>The same buttons under the 3D fan, with no control rows</td>
-    <td valign="top"><img src="images/cards/fan-values-only.png" alt="Dream Maker fan card: Values only: tap one to show its controls" width="280"><br>Values only: tap one to show its controls</td>
   </tr>
   <tr>
+    <td valign="top"><img src="images/cards/fan-values-only.png" alt="Dream Maker fan card: Values only: tap one to show its controls" width="280"><br>Values only: tap one to show its controls</td>
     <td valign="top"><img src="images/cards/fan-off.png" alt="Dream Maker fan card: Off: the speed it will run at, oscillation stopped" width="280"><br>Off: the speed it will run at, oscillation stopped</td>
     <td valign="top"><img src="images/cards/fan-smart-timer.png" alt="Dream Maker fan card: Smart mode, auto-off counting down" width="280"><br>Smart mode, auto-off counting down</td>
-    <td valign="top"><img src="images/cards/fan-fault.png" alt="Dream Maker fan card: The fan reports a fault" width="280"><br>The fan reports a fault</td>
   </tr>
   <tr>
+    <td valign="top"><img src="images/cards/fan-fault.png" alt="Dream Maker fan card: The fan reports a fault" width="280"><br>The fan reports a fault</td>
     <td valign="top"><img src="images/cards/fan-offline.png" alt="Dream Maker fan card: The fan offline" width="280"><br>The fan offline</td>
     <td valign="top"><img src="images/cards/fan-dark.png" alt="Dream Maker fan card: Dark theme, 3D" width="280"><br>Dark theme, 3D</td>
+  </tr>
+  <tr>
     <td valign="top"><img src="images/cards/fan-narrow.png" alt="Dream Maker fan card: A narrow column (a phone)" width="280"><br>A narrow column (a phone)</td>
   </tr>
 </table>
