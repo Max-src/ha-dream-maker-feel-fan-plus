@@ -4,7 +4,7 @@
     "element": "dream-maker-fan-card",
     "variations": {
       "overview": {
-        "title": "2D, the default: Natural breeze at 62 %, oscillating"
+        "title": "The default: the 3D head beside the values, quick buttons, Natural breeze at 62 %"
       },
       "3d": {
         "title": "3D: the whole fan on its stand",
@@ -17,7 +17,7 @@
       },
       "3d-head": {
         "title": "3D close-up of the head, speed dial, outlined buttons",
-        "config": { "visual": "3d", "show_stand": false, "slider_style": "dial", "button_style": "outline" }
+        "config": { "visual": "3d_head", "slider_style": "dial", "button_style": "outline" }
       },
       "bar-segmented": {
         "title": "Speed bar, segmented buttons with text",
@@ -29,11 +29,11 @@
       },
       "compact": {
         "title": "A compact remote: no drawing, no values",
-        "config": { "show_visual": false, "show_readout": false, "slider_style": "steps", "button_style": "icon" }
+        "config": { "visual": "none", "show_readout": false, "slider_style": "steps", "button_style": "icon" }
       },
-      "quick-buttons": {
-        "title": "Quick buttons under the values: power, next mode, oscillation, then the gear",
-        "config": { "quick_buttons": ["power", "next_mode", "oscillate"] }
+      "2d": {
+        "title": "2D, with the quick buttons: power, next mode, oscillation, then the gear",
+        "config": { "visual": "2d" }
       },
       "quick-buttons-3d": {
         "title": "The same buttons under the 3D fan, with no control rows",

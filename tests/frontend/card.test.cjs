@@ -59,10 +59,13 @@ async function screenshot(page, name) {
 const RENDERINGS = {
   "2d-defaults": {},
   "3d-stand": { visual: "3d", show_view_controls: true },
-  "3d-head": { visual: "3d", show_stand: false, slider_style: "dial", button_style: "outline" },
+  "3d-head": { visual: "3d_head", slider_style: "dial", button_style: "outline" },
   "bar-segmented": { slider_style: "bar", button_style: "segmented", button_content: "text" },
   "steps-icons": { slider_style: "steps", button_style: "icon" },
-  "flat-no-drawing": { show_visual: false, button_style: "flat" },
+  "outline-no-drawing": { visual: "none", button_style: "outline" },
+  "modern-pill-gradient": { button_style: "modern", quick_buttons: ["power", "oscillate"], quick_button_style: "pill" },
+  "gradient-text": { button_style: "gradient", button_content: "text" },
+  "pill-bar": { button_style: "pill", slider_style: "bar" },
 };
 
 for (const [name, config] of Object.entries(RENDERINGS)) {
@@ -186,7 +189,7 @@ test("the card only redraws when one of its entities changes", async () => {
 test("editor saves only changed options, and gives a card switched to 3D its own view", async () => {
   const { page } = await openPage();
   const saved = await page.evaluate(async () => {
-    const { editor, saved } = window.mountEditor({ slider_style: "slider" });
+    const { editor, saved } = window.mountEditor({ slider_style: "slider", visual: "2d" });
     await new Promise((r) => setTimeout(r, 50));
     const value = { type: "custom:dream-maker-fan-card", entity: window.FAN, slider_style: "slider", visual: "3d" };
     editor.querySelector("ha-form").dispatchEvent(new CustomEvent("value-changed", { detail: { value } }));
@@ -336,28 +339,39 @@ test("the settings gear shows the hidden settings section", async () => {
   await page.close();
 });
 
-test("quick buttons are opt-in, and act on the fan at once", async () => {
+test("quick buttons are on by default, can be removed, and act on the fan at once", async () => {
   const { page } = await openPage();
   const result = await page.evaluate(() => {
-    const byDefault = window.mountCard({}).shadowRoot.querySelectorAll(".quick").length;
+    const byDefault = window.mountCard({}).shadowRoot.querySelectorAll(".quick .quick-btns button").length;
+    const removed = window.mountCard({ quick_buttons: [] }).shadowRoot.querySelectorAll(".quick").length;
     const root = window.mountCard({ quick_buttons: ["oscillate", "power", "next_mode"] }).shadowRoot;
     const button = (key) => root.querySelector(`button[data-action="${key}"]`);
     const pressed = ["power", "oscillate"].map((key) => button(key).getAttribute("aria-pressed"));
     window.calls.length = 0;
     for (const key of ["power", "next_mode", "oscillate"]) button(key).click();
     const order = [...root.querySelectorAll(".quick button")].map((b) => b.dataset.action === "reveal" ? b.dataset.value : b.dataset.action);
-    // the quick buttons' style: the buttons' by default, or their own
-    const styleOf = (config) => window.mountCard(config).shadowRoot.querySelector(".quick-btns .dm-btns").className;
+    // the quick buttons' style (filled by default); the control rows follow it unless set
+    const styleOf = (config, where) => window.mountCard(config).shadowRoot.querySelector(`${where} .dm-btns`).className;
     const styles = [
-      styleOf({ quick_buttons: ["power"], button_style: "outline" }),
-      styleOf({ quick_buttons: ["power"], button_style: "outline", quick_button_style: "icon" }),
+      styleOf({ quick_buttons: ["power"], button_style: "outline" }, ".quick-btns"),
+      styleOf({ quick_buttons: ["power"], quick_button_style: "icon" }, ".quick-btns"),
+      styleOf({ quick_buttons: ["power"], quick_button_style: "pill" }, '[data-row="mode"]'),
+      styleOf({ quick_buttons: ["power"], quick_button_style: "pill", button_style: "outline" }, '[data-row="mode"]'),
+      styleOf({ quick_buttons: ["power"], quick_button_style: "auto", button_style: "modern" }, ".quick-btns"),
     ];
-    return { byDefault, order, styles, pressed, calls: window.calls.map(([d, s, data]) => `${d}.${s}:${data.preset_mode ?? data.entity_id}`) };
+    return { byDefault, removed, order, styles, pressed, calls: window.calls.map(([d, s, data]) => `${d}.${s}:${data.preset_mode ?? data.entity_id}`) };
   });
   assert.deepEqual(result, {
-    byDefault: 0,
+    byDefault: 3,
+    removed: 0,
     order: ["power", "next_mode", "oscillate", "settings"], // the gear ends the row
-    styles: ["dm-btns s-outline c-icon", "dm-btns s-icon c-icon"],
+    styles: [
+      "dm-btns s-filled c-icon",
+      "dm-btns s-icon c-icon",
+      "dm-btns s-pill c-icon_text",
+      "dm-btns s-outline c-icon_text",
+      "dm-btns s-modern c-icon", // older cards: auto followed the control rows
+    ],
     pressed: ["true", "true"],
     calls: ["fan.turn_off:fan.dream_maker_feel_fan_plus", "fan.set_preset_mode:Smart", "switch.turn_off:switch.fan_oscillation"],
   });
@@ -412,5 +426,85 @@ test("3D: the grille face sits on the drum, turn buttons under the drawing", asy
     assert.ok(r.face.width < r.drum.width * 1.2, `size at ${yaw},${pitch}`);
     assert.ok(r.buttonsTop >= r.svgBottom, "turn buttons below the fan");
   }
+  await page.close();
+});
+
+test("blade styles: the same blades in 2D and 3D", async () => {
+  const { page, errors } = await openPage();
+  const blades = await page.evaluate(async () => {
+    const out = {};
+    for (const style of ["flared", "double", "wide", "slim", "turbine", "nonsense"]) {
+      for (const visual of ["2d", "3d"]) {
+        const card = window.mountCard({ visual, blade_style: style });
+        await new Promise((ok) => setTimeout(ok, 50));
+        // the shapes, without the drawing's own scale
+        out[`${style}-${visual}`] = [...card.shadowRoot.querySelectorAll(".blades path")]
+          .map((p) => `${p.getAttribute("transform").replace(/ scale\(.*\)/, "")} ${p.getAttribute("d")}`);
+        card.remove();
+      }
+    }
+    return out;
+  });
+  for (const [style, n] of [["flared", 7], ["double", 15], ["wide", 5], ["slim", 3], ["turbine", 9]]) {
+    assert.equal(blades[`${style}-2d`].length, n, style);
+    assert.deepEqual(blades[`${style}-2d`], blades[`${style}-3d`], style);
+  }
+  assert.deepEqual(blades["nonsense-2d"], blades["flared-2d"], "an unknown style falls back to flared");
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test("the drawing: older cards' show_visual and show_stand still apply", async () => {
+  const { page } = await openPage();
+  const r = await page.evaluate(async () => {
+    const drawn = (config) => {
+      const card = window.mountCard(config);
+      const root = card.shadowRoot;
+      const out = root.querySelector(".v3d") ? (root.querySelector('[data-part="baseTop"]') ? "3d" : "3d_head")
+        : root.querySelector(".v2d") ? "2d" : "none";
+      card.remove();
+      return out;
+    };
+    // the editor shows an older card's drawing as the one choice, and saves it so
+    const { editor, saved } = window.mountEditor({ visual: "3d", show_stand: false, show_visual: true });
+    await new Promise((ok) => setTimeout(ok, 50));
+    const form = editor.querySelector("ha-form");
+    const value = { ...form.data, slider_style: "bar" };
+    form.dispatchEvent(new CustomEvent("value-changed", { detail: { value } }));
+    return {
+      none: drawn({ visual: "none" }),
+      oldNone: drawn({ show_visual: false }),
+      head: drawn({ visual: "3d_head" }),
+      oldHead: drawn({ visual: "3d", show_stand: false }),
+      stand: drawn({ visual: "3d" }),
+      saved: saved.at(-1),
+    };
+  });
+  assert.equal(r.none, "none");
+  assert.equal(r.oldNone, "none");
+  assert.equal(r.head, "3d_head");
+  assert.equal(r.oldHead, "3d_head");
+  assert.equal(r.stand, "3d");
+  assert.equal(r.saved?.show_stand, undefined, "the editor drops the old switches");
+  assert.equal(r.saved?.visual, undefined, "the 3D head is the default: not written");
+  await page.close();
+});
+
+test("a new card: the 3D head with quick buttons, and its own view id", async () => {
+  const { page } = await openPage();
+  const r = await page.evaluate(() => {
+    const Card = customElements.get("dream-maker-fan-card");
+    const stubs = [Card.getStubConfig(window.makeHass()), Card.getStubConfig(window.makeHass())];
+    const root = window.mountCard({}).shadowRoot;
+    return {
+      stubs,
+      head: Boolean(root.querySelector(".v3d")) && !root.querySelector('[data-part="baseTop"]'),
+      side: Boolean(root.querySelector(".layout-side")),
+      quick: root.querySelectorAll(".quick-btns button").length,
+    };
+  });
+  for (const stub of r.stubs) assert.match(stub.view_id, /^[a-z0-9]+$/);
+  assert.notEqual(r.stubs[0].view_id, r.stubs[1].view_id, "each new card its own");
+  assert.deepEqual([r.head, r.side, r.quick], [true, true, 3]);
   await page.close();
 });

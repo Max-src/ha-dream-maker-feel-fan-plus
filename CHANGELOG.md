@@ -21,8 +21,9 @@ First public version.
   expires, the integration's own icon.
 - A dashboard card, loaded automatically: the fan in 2D or 3D (its whole stand or the head),
   live values, speed and mode controls, oscillation, the auto-off timer and settings, in a
-  visual editor with five styles of buttons and four of speed control. It adapts to narrow
+  visual editor with seven styles of buttons and four of speed control. It adapts to narrow
   columns.
   Optional quick buttons under the values: power, next mode, oscillation.
+  Five styles of fan blades, the same in 2D and 3D.
 - A blueprint to turn a fan on at a set time, and a dashboard made of built-in cards only.
 - Generated documentation screenshots of the card ([docs/DOCUMENTATION_SCREENSHOTS.md](docs/DOCUMENTATION_SCREENSHOTS.md)).

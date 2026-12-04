@@ -14,7 +14,8 @@
  * and highlights it, or, when that row is hidden in the config, shows it until
  * the value is tapped again. Under them, the `quick_buttons` (power, next
  * mode, oscillation) act on the fan at once, drawn like the other button
- * groups (`quick_button_style`); the settings gear joins their row.
+ * groups (`quick_button_style`, which the control rows follow by default);
+ * the settings gear joins their row.
  *
  * Performance: Home Assistant hands every card a new `hass` on any state
  * change in the house. The card only does work when one of ITS entities
@@ -27,7 +28,7 @@ import { Fan2D, fan2dStyles } from "./fan-visual-2d.js";
 import { Fan3D, fan3dStyles } from "./fan-visual-3d.js";
 import { fanActions, prefersReducedMotion, readFan, resolveEntities, timerPresets, watchedStates } from "./fan-model.js";
 import { log } from "./log.js";
-import { CARD_TYPE, CONTROL_ROWS, DOMAIN, EDITOR_TYPE, resolvedLayout, withDefaults } from "./options.js";
+import { CARD_TYPE, CONTROL_ROWS, DOMAIN, EDITOR_TYPE, newViewId, resolvedLayout, withDefaults } from "./options.js";
 import { defineOnce, registerCustomCard } from "./registration.js";
 import { language, t, tMinutes, tValue } from "./strings.js";
 import { cardStyles } from "./styles.js";
@@ -83,7 +84,8 @@ class DreamMakerFanCard extends HTMLElement {
     const registry = hass.entities || {};
     const fans = Object.keys(hass.states).filter((id) => id.startsWith("fan."));
     const ours = fans.find((id) => registry[id]?.platform === DOMAIN);
-    return { entity: ours || fans[0] || "fan.dream_maker_feel_fan_plus" };
+    // a new card is 3D by default: its own view id, so it keeps its own angle
+    return { entity: ours || fans[0] || "fan.dream_maker_feel_fan_plus", view_id: newViewId() };
   }
 
   setConfig(config) {
@@ -120,7 +122,7 @@ class DreamMakerFanCard extends HTMLElement {
 
   getCardSize() {
     const c = this._config || withDefaults({});
-    const visual = !c.show_visual ? 0 : c.visual === "3d" ? 6 : 3;
+    const visual = !c.show_visual ? 0 : c.visual === "2d" ? 3 : 6;
     const rows = CONTROL_ROWS.filter((row) => c[`show_${row}`]).length;
     return visual + rows + (c.show_header ? 1 : 0) + (c.show_readout ? 1 : 0);
   }
@@ -246,7 +248,7 @@ class DreamMakerFanCard extends HTMLElement {
     const c = this._config;
     const hass = this._hass;
     const onTap = () => this._onFanTap();
-    if (c.visual === "3d") {
+    if (c.visual !== "2d") {
       const name = c.name || hass.states[this._ids?.fan]?.attributes.friendly_name || c.entity;
       const action = c.fan_tap === "none" ? "" : t(hass, c.fan_tap === "power" ? "power" : "more_info");
       // what it is: a button when tapping does something, plus dragging when on
@@ -259,6 +261,7 @@ class DreamMakerFanCard extends HTMLElement {
         stand: c.show_stand,
         dragToRotate: c.drag_to_rotate,
         showViewControls: c.show_view_controls,
+        blades: c.blade_style,
         labels: {
           view,
           reset: t(hass, "view.reset"),
@@ -275,7 +278,7 @@ class DreamMakerFanCard extends HTMLElement {
       host.setAttribute("aria-label", t(hass, c.fan_tap === "power" ? "power" : "more_info"));
       host.addEventListener("keydown", (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onTap()));
     }
-    return new Fan2D(host);
+    return new Fan2D(host, { blades: c.blade_style });
   }
 
   /* --- updating (only when one of the fan's entities changed) ----------- */
@@ -376,7 +379,7 @@ class DreamMakerFanCard extends HTMLElement {
       action: key, label: buttons[key].label, icon: QUICK_ICONS[key],
       selected: fan.available && buttons[key].on, disabled: !fan.available,
     }));
-    const style = c.quick_button_style === "auto" ? c.button_style : c.quick_button_style;
+    const style = c.quick_button_style;
     this._renderInto(this._el.quick, buttonGroup(items, { style, content: "icon" }));
   }
 

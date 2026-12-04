@@ -39,6 +39,7 @@
     return card;
   };
   window.updateCard = (card, overrides) => { card.hass = makeHass(overrides); };
+  window.makeHass = makeHass;
   window.mountEditor = (config = {}) => {
     const editor = document.createElement("dream-maker-fan-card-editor");
     const saved = [];

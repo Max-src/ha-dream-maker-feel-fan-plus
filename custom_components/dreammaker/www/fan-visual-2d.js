@@ -25,7 +25,7 @@ const HUB_Z = 3;
 
 const layer = (z, cls, inner = "") => `<div class="layer ${cls}" style="--z:${z}px">${inner}</div>`;
 
-function headMarkup() {
+function headMarkup(blades) {
   const parts = [];
   // the motor housing: a short cylinder behind the drum (back cap last = furthest)
   for (let i = 0; i < HOUSING.layers; i++) {
@@ -40,7 +40,7 @@ function headMarkup() {
   }
   parts.push(layer(BLADES_Z, "blades-layer", `
     <svg viewBox="0 0 100 100" aria-hidden="true">
-      <g class="blades" fill="var(--dm-accent)"><g transform="translate(50 50)">${bladesMarkup(3)}</g></g>
+      <g class="blades" fill="var(--dm-accent)"><g transform="translate(50 50)">${bladesMarkup(blades)}</g></g>
     </svg>`));
   parts.push(layer(HUB_Z, "hub-layer", `
     <svg viewBox="0 0 100 100" aria-hidden="true">
@@ -84,10 +84,11 @@ export const fan2dStyles = `
 `;
 
 export class Fan2D {
-  constructor(container) {
+  /** options: blades (a style of fan-blades.js). */
+  constructor(container, { blades } = {}) {
     container.innerHTML = `
       <div class="v2d">
-        <div class="head">${headMarkup()}</div>
+        <div class="head">${headMarkup(blades)}</div>
         <span class="badge"></span>
       </div>`;
     this._root = container.firstElementChild;

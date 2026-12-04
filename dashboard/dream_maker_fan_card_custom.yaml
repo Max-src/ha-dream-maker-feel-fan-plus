@@ -17,8 +17,7 @@ entity: fan.dream_maker_feel_fan_plus
 #
 #   type: custom:dream-maker-fan-card
 #   entity: fan.dream_maker_feel_fan_plus
-#   visual: 3d
-#   show_stand: false
+#   visual: 3d_head
 #   show_view_controls: true
 #   slider_style: dial
 #   button_style: outline
@@ -27,7 +26,7 @@ entity: fan.dream_maker_feel_fan_plus
 #
 #   type: custom:dream-maker-fan-card
 #   entity: fan.dream_maker_feel_fan_plus
-#   show_visual: false
+#   visual: none
 #   show_readout: false
 #   slider_style: steps
 #   button_style: icon

@@ -32,7 +32,7 @@ import { motion } from "./fan-model.js";
 import { esc } from "./controls.js";
 import { log } from "./log.js";
 
-const DEFAULT_VIEW = Object.freeze({ yaw: -28, pitch: 12 });
+const DEFAULT_VIEW = Object.freeze({ yaw: 0, pitch: 12 }); // facing you, seen a little from above
 const PITCH_LIMITS = [-5, 40];
 const DEGREES_PER_PIXEL = 0.5;
 const KEY_STEP = 10; // degrees per arrow key
@@ -162,7 +162,7 @@ function hull(points) {
  * background, the blades (a layer that spins), then the spokes and the hub.
  * Static markup; the whole face is placed by one CSS transform (_draw).
  */
-function faceMarkup() {
+function faceMarkup(blades) {
   const r = HEAD.drumR;
   let spokes = "";
   for (let i = 0; i < SPOKES; i++) {
@@ -174,7 +174,7 @@ function faceMarkup() {
   return `
     <div class="face" aria-hidden="true">
       <svg ${box}><circle class="grille" r="${r}"/></svg>
-      <div class="face-blades"><svg ${box}><g class="blades">${bladesMarkup(5, (r - 14) / BLADE_RADIUS)}</g></svg></div>
+      <div class="face-blades"><svg ${box}><g class="blades">${bladesMarkup(blades, (r - 14) / BLADE_RADIUS)}</g></svg></div>
       <svg ${box}>
         <path class="spokes" d="${spokes}"/>
         <circle class="ring" r="${r - 34}"/><circle class="ring" r="${r - 66}"/>
@@ -204,7 +204,8 @@ export const fan3dStyles = `
   .v3d .face-blades.spin { animation-play-state:running; }
   @keyframes dm3d-spin { to { transform:rotate(360deg); } }
   .v3d .grille { fill:#686d73; }
-  .v3d .blades path { fill:#c9ced3; opacity:.55; }
+  /* translucent as a whole, so blades that overlap stay one shade */
+  .v3d .blades { fill:#c9ced3; opacity:.55; }
   .v3d .spokes, .v3d .ring { fill:none; stroke:#eef0f2; stroke-opacity:.5; stroke-width:.8; }
   .v3d .lip { fill:none; stroke:#f4f5f6; stroke-width:6; }
   .v3d .hub { fill:#50545a; }
@@ -226,9 +227,9 @@ export class Fan3D {
   /**
    * options: onTap() (a tap without drag; none: tapping does nothing), viewKey (where the view is
    * remembered), stand (the whole stand, else a close-up of the head),
-   * dragToRotate, showViewControls, labels {view, reset, left, right}.
+   * dragToRotate, showViewControls, blades (a style of fan-blades.js), labels {view, reset, left, right}.
    */
-  constructor(container, { onTap, viewKey, stand = true, dragToRotate, showViewControls, labels }) {
+  constructor(container, { onTap, viewKey, stand = true, dragToRotate, showViewControls, blades, labels }) {
     const id = `dm3d${++instances}`;
     this._framing = stand ? FRAMINGS.stand : FRAMINGS.head;
     this._onTap = onTap;
@@ -280,7 +281,7 @@ export class Fan3D {
               <circle r="${HEAD.drumR - 20}" fill="none" stroke="#0001"/></g>
           </g>
         </svg>
-        ${faceMarkup()}
+        ${faceMarkup(blades)}
         ${controls}
       </div>`;
     this._root = container.firstElementChild;

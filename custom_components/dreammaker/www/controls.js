@@ -1,6 +1,6 @@
 /**
  * The card's controls, in every style the editor offers: button groups
- * (filled, outline, segmented, flat, round icons; with icon, text or both)
+ * (filled, outline, segmented, modern, gradient, pill, round icons; with icon, text or both)
  * and the speed control (slider, bar, dial; "steps" is a button group).
  *
  * Markup is plain HTML strings with data-action / data-slider attributes;
@@ -252,8 +252,20 @@ export const controlStyles = `
   .s-segmented .dm-btn.sel { background:var(--card-background-color, #fff); color:var(--dm-accent);
     box-shadow:0 1px 3px #0003; }
 
-  .s-flat .dm-btn { background:transparent; border-radius:6px; }
-  .s-flat .dm-btn.sel { color:var(--dm-accent); font-weight:600; box-shadow:inset 0 -2px 0 var(--dm-accent); }
+  /* modern: soft tints of the accent, the chosen one stronger */
+  .s-modern .dm-btn { border-radius:12px; background:color-mix(in srgb, var(--dm-accent) 8%, var(--card-background-color, #fff)); }
+  .s-modern .dm-btn.sel { background:color-mix(in srgb, var(--dm-accent) 22%, var(--card-background-color, #fff));
+    color:var(--dm-accent); font-weight:600; }
+
+  /* gradient: a faint gradient, the chosen one in full (from the accent colour) */
+  .s-gradient .dm-btn { background:linear-gradient(135deg, color-mix(in srgb, var(--dm-accent) 14%, var(--card-background-color, #fff)),
+      color-mix(in srgb, var(--dm-accent) 4%, var(--card-background-color, #fff))); }
+  .s-gradient .dm-btn.sel { color:#fff; box-shadow:0 2px 8px color-mix(in srgb, var(--dm-accent) 35%, transparent);
+    background:linear-gradient(135deg, var(--dm-accent), color-mix(in srgb, var(--dm-accent) 55%, #4a148c)); }
+
+  /* pill: fully rounded */
+  .s-pill .dm-btn { border-radius:999px; padding:7px 12px; }
+  .s-pill .dm-btn.sel { background:var(--dm-accent); color:var(--dm-on-accent); }
 
   .s-icon { gap:10px; justify-content:center; }
   .s-icon .dm-btn { flex:0 0 44px; width:44px; height:44px; min-height:44px; padding:0; border-radius:50%; }

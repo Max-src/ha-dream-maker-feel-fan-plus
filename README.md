@@ -141,7 +141,7 @@ it is. The options are explained below.
 <!-- card-docs:fan:variations:start -->
 <table>
   <tr>
-    <td valign="top"><img src="images/cards/fan-overview.png" alt="Dream Maker fan card: 2D, the default: Natural breeze at 62 %, oscillating" width="280"><br>2D, the default: Natural breeze at 62 %, oscillating</td>
+    <td valign="top"><img src="images/cards/fan-overview.png" alt="Dream Maker fan card: The default: the 3D head beside the values, quick buttons, Natural breeze at 62 %" width="280"><br>The default: the 3D head beside the values, quick buttons, Natural breeze at 62 %</td>
     <td valign="top"><img src="images/cards/fan-3d.png" alt="Dream Maker fan card: 3D: the whole fan on its stand" width="280"><br>3D: the whole fan on its stand</td>
     <td valign="top"><img src="images/cards/fan-3d-turned.png" alt="Dream Maker fan card: 3D turned by dragging, with the turn buttons" width="280"><br>3D turned by dragging, with the turn buttons</td>
   </tr>
@@ -152,20 +152,17 @@ it is. The options are explained below.
   </tr>
   <tr>
     <td valign="top"><img src="images/cards/fan-compact.png" alt="Dream Maker fan card: A compact remote: no drawing, no values" width="280"><br>A compact remote: no drawing, no values</td>
-    <td valign="top"><img src="images/cards/fan-quick-buttons.png" alt="Dream Maker fan card: Quick buttons under the values: power, next mode, oscillation, then the gear" width="280"><br>Quick buttons under the values: power, next mode, oscillation, then the gear</td>
     <td valign="top"><img src="images/cards/fan-quick-buttons-3d.png" alt="Dream Maker fan card: The same buttons under the 3D fan, with no control rows" width="280"><br>The same buttons under the 3D fan, with no control rows</td>
+    <td valign="top"><img src="images/cards/fan-values-only.png" alt="Dream Maker fan card: Values only: tap one to show its controls" width="280"><br>Values only: tap one to show its controls</td>
   </tr>
   <tr>
-    <td valign="top"><img src="images/cards/fan-values-only.png" alt="Dream Maker fan card: Values only: tap one to show its controls" width="280"><br>Values only: tap one to show its controls</td>
     <td valign="top"><img src="images/cards/fan-off.png" alt="Dream Maker fan card: Off: the speed it will run at, oscillation stopped" width="280"><br>Off: the speed it will run at, oscillation stopped</td>
     <td valign="top"><img src="images/cards/fan-smart-timer.png" alt="Dream Maker fan card: Smart mode, auto-off counting down" width="280"><br>Smart mode, auto-off counting down</td>
+    <td valign="top"><img src="images/cards/fan-fault.png" alt="Dream Maker fan card: The fan reports a fault" width="280"><br>The fan reports a fault</td>
   </tr>
   <tr>
-    <td valign="top"><img src="images/cards/fan-fault.png" alt="Dream Maker fan card: The fan reports a fault" width="280"><br>The fan reports a fault</td>
     <td valign="top"><img src="images/cards/fan-offline.png" alt="Dream Maker fan card: The fan offline" width="280"><br>The fan offline</td>
     <td valign="top"><img src="images/cards/fan-dark.png" alt="Dream Maker fan card: Dark theme, 3D" width="280"><br>Dark theme, 3D</td>
-  </tr>
-  <tr>
     <td valign="top"><img src="images/cards/fan-narrow.png" alt="Dream Maker fan card: A narrow column (a phone)" width="280"><br>A narrow column (a phone)</td>
   </tr>
 </table>
@@ -178,7 +175,7 @@ All options are set in the card editor, in five sections:
 | Section | Options |
 | --- | --- |
 | **Fan** | The fan (only fans of this integration are listed), an optional name, the name and status line |
-| **Visualisation** | The fan drawing on or off; 2D or 3D; layout; animation; what tapping the fan does; for 3D, whole stand or head close-up, drag to rotate, turn buttons |
+| **Visualisation** | The fan drawing: off, 2D, 3D head or 3D with its stand; layout; blades; animation; what tapping the fan does; for 3D, drag to rotate, turn buttons |
 | **Values and quick buttons** | The values at the top: which, and whether tapping one opens its controls; the quick buttons |
 | **Controls** | Each control row on or off; speed control style; button style; button content |
 | **Related entities** | Found automatically from the fan's device; set one only to override it |
@@ -209,22 +206,21 @@ entity: fan.dream_maker_feel_fan_plus
 | --- | --- | --- | --- |
 | `entity` | a fan entity | (required) | The fan |
 | `name` | text | the fan's name | The card's title |
-| `visual` | `2d`, `3d` | `2d` | How the fan is drawn |
-| `layout` | `auto`, `side`, `stacked` | `auto` | Fan beside the state, or above it. `auto`: beside for 2D, above for 3D |
+| `visual` | `none`, `2d`, `3d_head`, `3d` | `3d_head` | The fan drawing: none, flat, a close-up of the 3D head, or the whole 3D fan on its stand |
+| `layout` | `auto`, `side`, `stacked` | `auto` | Fan beside the state, or above it. `auto`: above for the whole 3D fan on its stand, else beside |
 | `animate` | `true`, `false` | `true` | Spin and sweep animations. Also off while your device's "reduce motion" accessibility setting is on (applied immediately) |
 | `fan_tap` | `power`, `more_info`, `none` | `power` | What tapping the fan does |
-| `show_stand` | `true`, `false` | `true` | 3D: the whole fan on its stand; `false`: a close-up of the head on the top of its pole |
+| `blade_style` | `flared`, `double`, `wide`, `slim`, `turbine` | `flared` | The fan blades, the same in 2D and 3D: 7 flared blades; 7 inside a ring and 7 outside it; 5 wide; 3 slim; 9 thin |
 | `drag_to_rotate` | `true`, `false` | `true` | 3D: turn the view by dragging or with the arrow keys; double-click resets. Each card remembers its own view in the browser (the editor gives it a `view_id`) |
 | `show_view_controls` | `true`, `false` | `false` | 3D: turn-left, reset and turn-right buttons under the drawing |
 | `slider_style` | `slider`, `bar`, `dial`, `steps` | `slider` | Speed control: a slider, a wide draggable bar, a round dial, or the four speed levels as buttons |
-| `button_style` | `filled`, `outline`, `segmented`, `flat`, `icon` | `filled` | The look of every button group. `icon` = round icon-only buttons |
+| `button_style` | `auto`, `filled`, `outline`, `segmented`, `modern`, `gradient`, `pill`, `icon` | `auto` | The control rows' buttons. `auto`: the same as `quick_button_style`; `icon` = round icon-only buttons |
 | `button_content` | `icon_text`, `text`, `icon` | `icon_text` | What buttons show (ignored with `button_style: icon`) |
 | `show_header` | `true`, `false` | `true` | Name and status line |
-| `show_visual` | `true`, `false` | `true` | The fan drawing |
 | `show_readout` | `true`, `false` | `true` | The values at the top |
 | `readout_items` | list of `speed`, `mode`, `oscillation`, `timer`, `settings` | all five | Which values the top shows. To remove a feature entirely (say oscillation), leave it out here and set its `show_...` to `false` |
-| `quick_buttons` | list of `power`, `next_mode`, `oscillate` | none | Buttons under the values that act at once: on/off, the next mode, oscillation on/off. Highlighted while on; the settings gear joins their row |
-| `quick_button_style` | `auto`, `filled`, `outline`, `segmented`, `flat`, `icon` | `auto` | The quick buttons' look; `auto` follows `button_style` |
+| `quick_buttons` | list of `power`, `next_mode`, `oscillate` | all three | Buttons under the values that act at once: on/off, the next mode, oscillation on/off. Highlighted while on; the settings gear joins their row |
+| `quick_button_style` | `filled`, `outline`, `segmented`, `modern`, `gradient`, `pill`, `icon` | `filled` | The quick buttons' look; the control rows follow it unless `button_style` is set |
 | `readout_opens_controls` | `true`, `false` | `true` | Tap a value to open its controls: scrolls to them, or shows their section while it is hidden |
 | `show_speed` | `true`, `false` | `true` | Speed control |
 | `show_mode` | `true`, `false` | `true` | Mode buttons |
@@ -243,8 +239,7 @@ Examples:
 # A close-up of the 3D head, with a speed dial and outlined buttons
 type: custom:dream-maker-fan-card
 entity: fan.dream_maker_feel_fan_plus
-visual: 3d
-show_stand: false
+visual: 3d_head
 slider_style: dial
 button_style: outline
 ```
@@ -265,7 +260,7 @@ show_settings: false
 # A compact remote: no drawing, the speed levels and round icon buttons
 type: custom:dream-maker-fan-card
 entity: fan.dream_maker_feel_fan_plus
-show_visual: false
+visual: none
 show_readout: false
 slider_style: steps
 button_style: icon
