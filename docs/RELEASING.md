@@ -27,7 +27,7 @@ The tag must match the manifest's version (`v0.5.0` for `0.5.0`).
 
 ## The Marketplace catalogue
 
-The repository is listed in the [hacs/default](https://github.com/hacs/default) catalogue's
+The repository is submitted to the [hacs/default](https://github.com/hacs/default) catalogue's
 `integration` file (a pull request there, following
 [its guide](https://contributors.home-assistant.io/marketplace/guides/catalog/)), so it can be
 found by searching the Marketplace. Until that pull request is merged (reviews take months),
