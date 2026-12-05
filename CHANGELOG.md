@@ -6,6 +6,8 @@ release is made is in [docs/RELEASING.md](docs/RELEASING.md).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-05
+
 First public version.
 
 ### Added

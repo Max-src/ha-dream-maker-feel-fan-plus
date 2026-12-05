@@ -23,7 +23,7 @@ const catalogue = require("./card-docs-catalogue.json");
 // need a token). Before it goes public, make it absolute, as the Marketplace shows the
 // README outside GitHub: "https://raw.githubusercontent.com/Max-src/ha-dream-maker-feel-fan-plus/main/"
 // (docs/RELEASING.md), then run npm run docs:readme.
-const IMAGE_URL = "";
+const IMAGE_URL = "https://raw.githubusercontent.com/Max-src/ha-dream-maker-feel-fan-plus/main/";
 const COLUMNS = 3;
 const WIDTH = 280;
 
