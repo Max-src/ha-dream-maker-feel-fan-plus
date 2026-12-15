@@ -110,7 +110,6 @@ async def main() -> int:
     parser.add_argument("--region", default="de", choices=["de", "cn"])
     parser.add_argument("--account", required=True)
     parser.add_argument("--password", required=True)
-    parser.add_argument("--installer", action="store_true")
     parser.add_argument(
         "--probe",
         action="store_true",
@@ -122,13 +121,13 @@ async def main() -> int:
     async with aiohttp.ClientSession() as session:
         client = DreamMakerClient(session, ssl_ctx, args.region)
         try:
-            await client.login(args.account, _api.password_hash(args.password), args.installer)
+            await client.login(args.account, _api.password_hash(args.password))
         except DreamMakerError as err:
             print(f"LOGIN FAILED: {err}")
             return 1
         print(f"Login OK (app_key={client.app_key[:6]}...)")
 
-        devices = await client.device_list(args.installer)
+        devices = await client.device_list()
         print(f"\n{len(devices)} device(s) on the account:")
         for dev in devices:
             print(

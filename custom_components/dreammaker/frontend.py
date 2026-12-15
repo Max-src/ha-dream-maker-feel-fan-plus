@@ -1,9 +1,10 @@
 """The integration's dashboard card (www/): served and loaded on every dashboard.
 
-- Serves www/ at URL_BASE. Every file is revalidated on each load (no-cache), so a
-  new version of the card applies on the next page load, including the modules the
-  card imports (they have no version in their URL); stale-if-error keeps the cached
-  copy while Home Assistant restarts.
+- Serves www/ at URL_BASE (its files listed once, at setup, off the event loop).
+  Every file is revalidated on each load (no-cache), so a new version of the card
+  applies on the next page load, including the modules the card imports (they have
+  no version in their URL); stale-if-error keeps the cached copy while Home
+  Assistant restarts.
 - Loads the card on every dashboard: registered as a Lovelace resource (as the Marketplace
   does), or injected in the page when resources are managed in YAML. Its URL
   carries the integration's version (manifest.json, the one place it is written):
@@ -34,6 +35,18 @@ CACHE_CONTROL: Final = "no-cache, stale-if-error=86400"
 CONTENT_TYPES: Final = {".js": "text/javascript"}
 
 
+def _card_files() -> dict[str, Path]:
+    """The card's files by URL name: only files in www/ of the types the card is made of.
+
+    Disk access, so run in the executor, once at setup (the handler only looks up).
+    """
+    return {
+        path.relative_to(WWW).as_posix(): path
+        for path in WWW.rglob("*")
+        if path.suffix in CONTENT_TYPES and path.is_file()
+    }
+
+
 class CardFilesView(HomeAssistantView):
     """The card's files (public, like any dashboard resource)."""
 
@@ -41,15 +54,16 @@ class CardFilesView(HomeAssistantView):
     name = f"{DOMAIN}:card"
     requires_auth = False
 
+    def __init__(self, files: dict[str, Path]) -> None:
+        self._files = files
+
     async def get(self, request: web.Request, filename: str) -> web.StreamResponse:
-        path = (WWW / filename).resolve()
-        content_type = CONTENT_TYPES.get(path.suffix)
-        # Only files inside www/, and only the types the card is made of.
-        if content_type is None or WWW not in path.parents or not path.is_file():
+        path = self._files.get(filename)
+        if path is None:
             raise web.HTTPNotFound
         return web.FileResponse(
             path,
-            headers={"Cache-Control": CACHE_CONTROL, "Content-Type": content_type},
+            headers={"Cache-Control": CACHE_CONTROL, "Content-Type": CONTENT_TYPES[path.suffix]},
         )
 
 
@@ -84,7 +98,8 @@ async def _async_add_resource(hass: HomeAssistant, url: str) -> bool:
 
 async def async_setup_frontend(hass: HomeAssistant) -> None:
     """Serve the card and load it on the dashboards (once per start)."""
-    hass.http.register_view(CardFilesView())
+    files = await hass.async_add_executor_job(_card_files)
+    hass.http.register_view(CardFilesView(files))
     version = (await async_get_integration(hass, DOMAIN)).version
     url = f"{CARD_MODULE}?v={version}"
     try:

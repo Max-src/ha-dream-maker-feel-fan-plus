@@ -18,6 +18,11 @@ from homeassistant.config_entries import (
 )
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.selector import (
+    TextSelector,
+    TextSelectorConfig,
+    TextSelectorType,
+)
 import voluptuous as vol
 
 from . import CONFIG_VERSION, async_get_ssl_context
@@ -41,6 +46,9 @@ from .const import (
 )
 
 _LOGGER = logging.getLogger(__name__)
+
+# a masked field, whatever its name
+PASSWORD_SELECTOR = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
 
 
 class DreamMakerOptionsFlow(OptionsFlow):
@@ -119,7 +127,7 @@ class DreamMakerConfigFlow(ConfigFlow, domain=DOMAIN):
                     CONF_REGION, default=(user_input or {}).get(CONF_REGION, "de")
                 ): vol.In({key: meta["label"] for key, meta in REGIONS.items()}),
                 vol.Required(CONF_ACCOUNT, default=(user_input or {}).get(CONF_ACCOUNT, "")): str,
-                vol.Required(CONF_PASSWORD): str,
+                vol.Required(CONF_PASSWORD): PASSWORD_SELECTOR,
             }
         )
         return self.async_show_form(step_id="user", data_schema=schema, errors=errors)
@@ -143,7 +151,7 @@ class DreamMakerConfigFlow(ConfigFlow, domain=DOMAIN):
                 )
         return self.async_show_form(
             step_id="reauth_confirm",
-            data_schema=vol.Schema({vol.Required(CONF_PASSWORD): str}),
+            data_schema=vol.Schema({vol.Required(CONF_PASSWORD): PASSWORD_SELECTOR}),
             description_placeholders={"account": entry.data[CONF_ACCOUNT]},
             errors=errors,
         )

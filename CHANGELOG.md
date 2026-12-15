@@ -6,6 +6,16 @@ release is made is in [docs/RELEASING.md](docs/RELEASING.md).
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-15
+
+### Fixed
+
+- The password field is masked by its type when signing in and when signing in again.
+- The card's files are listed once at start-up, so serving them no longer touches the disk
+  on Home Assistant's event loop.
+- `tools/test_cloud.py` no longer stops with a `TypeError` before signing in (the unused
+  `--installer` option is removed).
+
 ## [1.0.0] - 2026-12-05
 
 First public version.
