@@ -74,8 +74,9 @@ On older versions, add the same address as a custom repository in HACS (category
 
 ### Manual
 
-Copy `custom_components/dreammaker` into your Home Assistant `config/custom_components/`
-folder and restart.
+Download `dreammaker.zip` from the
+[latest release](https://github.com/Max-src/ha-dream-maker-feel-fan-plus/releases/latest), unzip
+it into a new `config/custom_components/dreammaker/` folder of your Home Assistant and restart.
 
 ## Setup
 

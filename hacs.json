@@ -1,4 +1,6 @@
 {
   "name": "Dream Maker Feel Fan Plus",
-  "homeassistant": "2024.11.0"
+  "homeassistant": "2024.11.0",
+  "zip_release": true,
+  "filename": "dreammaker.zip"
 }

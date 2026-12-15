@@ -1,0 +1,35 @@
+# Attaches dreammaker.zip (the integration folder) to each published release. The
+# Marketplace installs that zip (hacs.json: zip_release), so its download count is
+# the number of installs and updates.
+name: Release zip
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  zip:
+    name: Attach dreammaker.zip
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the tag matches the manifest's version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version=$(jq -r .version custom_components/dreammaker/manifest.json)
+          if [ "v$version" != "$TAG" ]; then
+            echo "::error::Tag $TAG does not match manifest.json version $version"
+            exit 1
+          fi
+      - name: Zip the integration folder (its files at the zip's root)
+        working-directory: custom_components/dreammaker
+        run: zip -r -X "$RUNNER_TEMP/dreammaker.zip" . -x '*__pycache__*'
+      - name: Attach it to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" "$RUNNER_TEMP/dreammaker.zip" --clobber

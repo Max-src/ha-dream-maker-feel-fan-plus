@@ -6,6 +6,13 @@ release is made is in [docs/RELEASING.md](docs/RELEASING.md).
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-15
+
+### Changed
+
+- Each release has a `dreammaker.zip`, which the Marketplace installs (`zip_release`).
+  Manual installs use it too.
+
 ## [1.0.1] - 2026-12-15
 
 ### Fixed

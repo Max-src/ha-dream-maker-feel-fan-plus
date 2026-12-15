@@ -1,9 +1,9 @@
 # Releasing
 
 Home Assistant's **Marketplace** (Settings → Marketplace, since 2026.11; it replaced HACS)
-installs the integration from this repository's GitHub releases: the
-`custom_components/dreammaker` folder as it is at the latest published release (a tag alone is
-not enough). Without any release, it offers the default branch's latest commit instead. Its
+installs the integration from this repository's GitHub releases: the `dreammaker.zip` attached
+to the latest published release (a tag alone is not enough). The Release zip workflow builds and
+attaches it, so its download count is the number of installs and updates. Without any release, it offers the default branch's latest commit instead. Its
 tooling kept the HACS names: the `hacs.json` file, the `hacs/action` check and the
 [hacs/default](https://github.com/hacs/default) catalogue.
 See [the Marketplace's guide for authors](https://contributors.home-assistant.io/marketplace/).
@@ -22,6 +22,7 @@ See [the Marketplace's guide for authors](https://contributors.home-assistant.io
    `git tag -a vX.Y.Z -m "vX.Y.Z"`, `git push origin main`, `git push origin vX.Y.Z`.
 5. Publish a GitHub release from the tag, with the CHANGELOG section as notes:
    `gh release create vX.Y.Z --title vX.Y.Z --notes-file <file> --verify-tag --latest`.
+6. Check that the Release zip workflow attached `dreammaker.zip` to the release.
 
 The tag must match the manifest's version (`v0.5.0` for `0.5.0`).
 
